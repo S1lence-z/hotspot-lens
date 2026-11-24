@@ -13,5 +13,3 @@ export const fileItem = (root: string, path: string, stats: string): vscode.Tree
 	item.command = { command: 'vscode.open', title: 'Open File', arguments: [uri] };
 	return item;
 };
-
-export const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;

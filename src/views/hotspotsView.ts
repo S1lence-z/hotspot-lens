@@ -1,9 +1,9 @@
 import * as vscode from 'vscode';
 import { hotspots, matcher } from '../analysis';
 import type { Analysis, Hotspot } from '../analysis';
-import { SORT_LABELS } from '../settings';
+import { plural, SORT_LABELS } from '../settings';
 import type { Settings } from '../settings';
-import { fileItem, plural } from './fileItem';
+import { fileItem } from './fileItem';
 
 const LIMIT = 20;
 

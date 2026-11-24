@@ -138,6 +138,10 @@
         {
           "id": "hotspotLens.missedCompanions",
           "name": "Missed Companions"
+        },
+        {
+          "id": "hotspotLens.settings",
+          "name": "Settings"
         }
       ]
     },
@@ -164,7 +168,7 @@
       },
       {
         "view": "hotspotLens.hotspots",
-        "contents": "No changes to existing files in the analyzed period.\n[Change the Period](command:workbench.action.openSettings?%5B%22hotspotLens.days%22%5D)",
+        "contents": "No changes to existing files in the analyzed period.\n[Change the Period](command:hotspotLens.editSetting?%5B%22period%22%5D)",
         "when": "hotspotLens.state == noHistory"
       },
       {

@@ -3,8 +3,8 @@ import { analyze } from './analysis';
 import type { Analysis } from './analysis';
 import { GitError } from './git';
 import type { GitErrorKind } from './git';
-import { affects, editSort, readSettings } from './settings';
-import { ChangesTogetherView, HotspotsView, MissedCompanionsView } from './views';
+import { affects, editSetting, editSort, readSettings, SECTION } from './settings';
+import { ChangesTogetherView, HotspotsView, MissedCompanionsView, SettingsView } from './views';
 
 /** Matched by the `viewsWelcome` conditions in package.json. */
 type State = 'loading' | 'ready' | 'noFolder' | 'noHistory' | GitErrorKind;
@@ -12,6 +12,7 @@ type State = 'loading' | 'ready' | 'noFolder' | 'noHistory' | GitErrorKind;
 const HOTSPOTS_VIEW = 'hotspotLens.hotspots';
 const CHANGES_TOGETHER_VIEW = 'hotspotLens.changesTogether';
 const MISSED_COMPANIONS_VIEW = 'hotspotLens.missedCompanions';
+const SETTINGS_VIEW = 'hotspotLens.settings';
 
 export const activate = async (context: vscode.ExtensionContext): Promise<void> => {
 	const log = vscode.window.createOutputChannel('Hotspot Lens', { log: true });
@@ -19,6 +20,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 	const logError = (error: unknown): void => log.error(error instanceof Error ? error : String(error));
 	const changesTogether = new ChangesTogetherView(CHANGES_TOGETHER_VIEW);
 	const missedCompanions = new MissedCompanionsView(MISSED_COMPANIONS_VIEW, readSettings(), logError);
+	const settingsView = new SettingsView(SETTINGS_VIEW, readSettings());
 	let latestRun = 0;
 
 	const show = async (state: State, analysis?: Analysis): Promise<void> => {
@@ -59,8 +61,10 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		hotspots,
 		changesTogether,
 		missedCompanions,
+		settingsView,
 		vscode.commands.registerCommand('hotspotLens.analyze', runWithProgress),
 		vscode.commands.registerCommand('hotspotLens.sortHotspots', editSort),
+		vscode.commands.registerCommand('hotspotLens.editSetting', editSetting),
 		vscode.window.onDidChangeActiveTextEditor((editor) => changesTogether.setActiveFile(editor?.document.uri)),
 		vscode.workspace.onDidSaveTextDocument(() => missedCompanions.scheduleReload()),
 		vscode.window.onDidChangeWindowState(({ focused }) => {
@@ -69,6 +73,9 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 			}
 		}),
 		vscode.workspace.onDidChangeConfiguration((event) => {
+			if (event.affectsConfiguration(SECTION)) {
+				settingsView.configure(readSettings());
+			}
 			if (affects(event, 'days', 'exclude')) {
 				void runWithProgress();
 			}
