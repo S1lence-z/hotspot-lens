@@ -25,9 +25,19 @@
       {
         "command": "hotspotLens.analyze",
         "title": "Analyze",
-        "category": "Hotspot Lens"
+        "category": "Hotspot Lens",
+        "icon": "$(refresh)"
       }
     ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "hotspotLens.analyze",
+          "when": "view == hotspotLens.hotspots || view == hotspotLens.changesTogether",
+          "group": "navigation"
+        }
+      ]
+    },
     "configuration": {
       "title": "Hotspot Lens",
       "properties": {
