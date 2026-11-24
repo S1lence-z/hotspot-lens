@@ -4,7 +4,7 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
 
 ## How it works
 
-- **History:** `git -C <root> log --since="<months> months ago" --no-renames --no-merges --numstat -z --format=<commit marker>`.
+- **History:** `git -C <root> log --since="<months> months ago" --no-renames --no-merges --numstat -z --format=tformat:<commit marker>`.
   - `<root>` comes from `git rev-parse --show-toplevel`, run in the first workspace folder.
 - **Filters**, applied after parsing:
   - Drop paths that no longer exist on disk.
