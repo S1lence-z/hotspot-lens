@@ -13,8 +13,21 @@ export interface Hotspot {
 export interface CoChange {
 	path: string;
 	shared: number;
-	/** Share of the active file's commits, 0–100. */
+	/** Share of the other file's commits, 0–100. */
 	percent: number;
+}
+
+export interface MissedCompanion extends CoChange {
+	/** The edited file with the strongest link to this one. */
+	because: string;
+	/** How many other edited files point to this one too. */
+	others: number;
+}
+
+export interface MissedOptions {
+	minPercent: number;
+	minCommits: number;
+	limit: number;
 }
 
 /** File path → commits that touched it. */

@@ -8,7 +8,8 @@ const runGit = (folder: string, args: readonly string[]): Promise<string> =>
 			'git',
 			['-C', folder, ...args],
 			// LC_ALL=C: errors are recognised by their English text.
-			{ maxBuffer: Infinity, env: { ...process.env, LC_ALL: 'C' } },
+			// GIT_OPTIONAL_LOCKS=0: a background status must not block the user's own git.
+			{ maxBuffer: Infinity, env: { ...process.env, LC_ALL: 'C', GIT_OPTIONAL_LOCKS: '0' } },
 			(error, stdout, stderr) => {
 				if (!error) {
 					resolve(stdout);
@@ -25,6 +26,9 @@ const runGit = (folder: string, args: readonly string[]): Promise<string> =>
 
 export const findRepoRoot = async (folder: string): Promise<string> =>
 	(await runGit(folder, ['rev-parse', '--show-toplevel'])).replace(/\r?\n$/, '');
+
+export const readStatus = (root: string): Promise<string> =>
+	runGit(root, ['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all']);
 
 export const readLog = async (root: string, days: number): Promise<string> => {
 	try {

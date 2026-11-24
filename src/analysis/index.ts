@@ -7,6 +7,7 @@ export type { PathTest } from './globs';
 export { buildIndex } from './historyIndex';
 export { hotspots } from './hotspots';
 export { countAllLines, countLines } from './lineCounts';
+export { missedCompanions } from './missedCompanions';
 export { SORT_KEYS } from './models';
 export type {
 	Analysis,
@@ -15,5 +16,7 @@ export type {
 	HistoryIndex,
 	Hotspot,
 	HotspotOptions,
+	MissedCompanion,
+	MissedOptions,
 	SortKey,
 } from './models';
