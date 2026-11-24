@@ -62,7 +62,9 @@
         "hotspotLens.exclude": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\s*[^!\\s]",
+            "patternErrorMessage": "A pattern must not be empty or start with \"!\"."
           },
           "default": [],
           "markdownDescription": "Glob patterns of files to hide from every panel, e.g. `**/generated/**`. Relative to the repository root."
@@ -70,7 +72,9 @@
         "hotspotLens.excludeFromHotspots": {
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "pattern": "^\\s*[^!\\s]",
+            "patternErrorMessage": "A pattern must not be empty or start with \"!\"."
           },
           "default": [
             "**/*.test.*",
@@ -168,7 +172,7 @@
       },
       {
         "view": "hotspotLens.hotspots",
-        "contents": "No changes to existing files in the analyzed period.\n[Change the Period](command:hotspotLens.editSetting?%5B%22period%22%5D)",
+        "contents": "No changes to existing files in the analyzed period, or all of them are hidden.\n[Change the Period](command:hotspotLens.editSetting?%5B%22period%22%5D)\n[Edit Hide Everywhere](command:hotspotLens.editSetting?%5B%22exclude%22%5D)",
         "when": "hotspotLens.state == noHistory"
       },
       {

@@ -2,7 +2,7 @@ import * as vscode from 'vscode';
 import { SORT_KEYS } from '../analysis';
 import type { SortKey } from '../analysis';
 import { PERIODS, SORT_LABELS } from './labels';
-import { MAX_COMMITS, MAX_DAYS } from './sanitize';
+import { isPattern, MAX_COMMITS, MAX_DAYS } from './sanitize';
 import { readSettings, writeSetting } from './store';
 
 /** The rows of the Settings panel. */
@@ -107,6 +107,8 @@ const editPatterns = async (key: 'exclude' | 'excludeFromHotspots', title: strin
 		title,
 		prompt: 'A glob pattern relative to the repository root.',
 		placeHolder: '**/generated/**',
+		validateInput: (text) =>
+			text.trim() === '' || isPattern(text.trim()) ? undefined : 'A pattern must not start with "!".',
 	});
 	const pattern = added?.trim();
 	if (pattern && !patterns.includes(pattern)) {

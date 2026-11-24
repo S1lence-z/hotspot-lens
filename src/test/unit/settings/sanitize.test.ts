@@ -23,6 +23,10 @@ suite('sanitize', () => {
 		assert.deepEqual(sanitize({ exclude: 'a/**' }).exclude, []);
 	});
 
+	test('negated patterns are dropped', () => {
+		assert.deepEqual(sanitize({ exclude: ['!src/**', ' !a', 'a/!b'] }).exclude, ['a/!b']);
+	});
+
 	test('unknown sort keys fall back', () => {
 		assert.equal(sanitize({ sortBy: 'lines' }).sortBy, 'lines');
 		assert.equal(sanitize({ sortBy: 'path' }).sortBy, 'score');

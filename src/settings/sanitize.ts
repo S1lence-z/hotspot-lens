@@ -11,12 +11,15 @@ const integer = (value: unknown, min: number, max: number, fallback: number): nu
 		? Math.min(max, Math.max(min, Math.floor(value)))
 		: fallback;
 
+/** A leading `!` would negate the pattern and so hide every other file. */
+export const isPattern = (pattern: string): boolean => pattern !== '' && !pattern.startsWith('!');
+
 const patterns = (value: unknown, fallback: readonly string[]): string[] =>
 	Array.isArray(value)
 		? value
 			.filter((pattern: unknown): pattern is string => typeof pattern === 'string')
 			.map((pattern) => pattern.trim())
-			.filter((pattern) => pattern !== '')
+			.filter(isPattern)
 		: [...fallback];
 
 /** settings.json can hold any value, whatever the schema says. */
