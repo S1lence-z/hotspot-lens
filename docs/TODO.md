@@ -10,7 +10,7 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
   - Drop paths that no longer exist on disk.
   - Drop binaries (numstat `-`).
   - Drop lockfiles: `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `poetry.lock`, `composer.lock`, `Gemfile.lock`, `go.sum`.
-  - Drop paths matching `hotspotLens.exclude`.
+  - Drop paths matching `hotspotLens.exclude`. Patterns starting with `!` are ignored in both lists.
 - **Hotspot score** = commits touching the file × lines in the current file. Show the top 20, labelled `48 changes · 2310 lines changed · 920 lines`.
   - `hotspotLens.sortBy`: score, changes, lines changed (added + deleted) or file length.
   - Paths matching `hotspotLens.excludeFromHotspots` (tests by default) are hidden here only.
@@ -20,7 +20,7 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
   - Label: `34× (71 %)`, where % = shared ÷ commits of the active file.
   - Computed per active file from a file → commits index, so large commits don't blow up into all pairs.
 - **Missed Companions:** files not listed by `git status` that share ≥ 50 % and ≥ 5 of an edited file's commits (`hotspotLens.missedMinPercent`, `missedMinCommits`). Top 10, one row per file with its strongest reason.
-  - Re-read on save, on window focus and after each analysis. After a commit made inside VS Code it is stale until one of those.
+  - Re-read on save, on window focus and after each analysis, but only while the panel is visible; a hidden panel catches up when shown. After a commit made inside VS Code it is stale until one of those.
 - **Settings panel:** edits the `hotspotLens.*` settings, in the workspace if already set there, else in the user settings.
 - **Runs** on startup (`onStartupFinished`), on `Hotspot Lens: Analyze`, and when `hotspotLens.days` or `hotspotLens.exclude` changes.
 
