@@ -8,6 +8,8 @@ export const readSettings = (): Settings => {
 	const config = vscode.workspace.getConfiguration(SECTION);
 	return sanitize({
 		days: config.get<unknown>('days'),
+		exclude: config.get<unknown>('exclude'),
+		excludeFromHotspots: config.get<unknown>('excludeFromHotspots'),
 	});
 };
 

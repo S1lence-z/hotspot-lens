@@ -1,12 +1,12 @@
 import { byPath } from './byPath';
-import type { HistoryIndex, Hotspot } from './models';
+import type { Analysis, Hotspot, HotspotOptions } from './models';
 
 export const hotspots = (
-	index: HistoryIndex,
-	lines: ReadonlyMap<string, number>,
-	limit: number,
+	{ index, lines }: Pick<Analysis, 'index' | 'lines'>,
+	{ hidden, limit }: HotspotOptions,
 ): Hotspot[] =>
 	[...index]
+		.filter(([path]) => !hidden(path))
 		.map(([path, touching]): Hotspot => {
 			const commits = touching.length;
 			const lineCount = lines.get(path) ?? 0;

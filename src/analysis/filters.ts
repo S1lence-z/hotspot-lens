@@ -1,4 +1,5 @@
 import type { Commit } from '../git';
+import type { PathTest } from './globs';
 
 const LOCKFILES = new Set([
 	'package-lock.json',
@@ -14,14 +15,14 @@ const LOCKFILES = new Set([
 
 const isLockfile = (path: string): boolean => LOCKFILES.has(path.slice(path.lastIndexOf('/') + 1));
 
-/** Paths that are neither lockfiles nor reported as binary in any commit. */
-export const textPaths = (commits: readonly Commit[]): Set<string> => {
+/** Paths that are neither lockfiles, excluded, nor reported as binary in any commit. */
+export const textPaths = (commits: readonly Commit[], excluded: PathTest = () => false): Set<string> => {
 	const paths = new Set<string>();
 	const binaries = new Set<string>();
 	for (const { path, binary } of commits.flatMap((commit) => commit.files)) {
 		if (binary) {
 			binaries.add(path);
-		} else if (!isLockfile(path)) {
+		} else if (!isLockfile(path) && !excluded(path)) {
 			paths.add(path);
 		}
 	}

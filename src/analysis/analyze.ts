@@ -1,16 +1,13 @@
 import { findRepoRoot, parseLog, readLog } from '../git';
 import { filterCommits, textPaths } from './filters';
+import { matcher } from './globs';
 import { buildIndex } from './historyIndex';
-import { hotspots } from './hotspots';
 import { countAllLines } from './lineCounts';
-import type { Analysis } from './models';
+import type { Analysis, AnalyzeOptions } from './models';
 
-const HOTSPOT_LIMIT = 20;
-
-export const analyze = async (folder: string, days: number): Promise<Analysis> => {
+export const analyze = async (folder: string, { days, exclude }: AnalyzeOptions): Promise<Analysis> => {
 	const root = await findRepoRoot(folder);
 	const commits = parseLog(await readLog(root, days));
-	const lines = await countAllLines(root, textPaths(commits));
-	const index = buildIndex(filterCommits(commits, lines));
-	return { root, hotspots: hotspots(index, lines, HOTSPOT_LIMIT), index };
+	const lines = await countAllLines(root, textPaths(commits, matcher(exclude)));
+	return { root, lines, index: buildIndex(filterCommits(commits, lines)) };
 };

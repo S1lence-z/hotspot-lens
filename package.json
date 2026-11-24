@@ -47,6 +47,30 @@
           "minimum": 1,
           "maximum": 18250,
           "description": "How many days of git history to analyze."
+        },
+        "hotspotLens.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Glob patterns of files to hide from every panel, e.g. `**/generated/**`. Relative to the repository root."
+        },
+        "hotspotLens.excludeFromHotspots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/*.test.*",
+            "**/*.spec.*",
+            "**/*_test.*",
+            "**/test_*.*",
+            "**/test/**",
+            "**/tests/**",
+            "**/__tests__/**"
+          ],
+          "description": "Glob patterns of files to hide from Hotspots only. The other panels still show them, so that a forgotten test is noticed."
         }
       }
     },

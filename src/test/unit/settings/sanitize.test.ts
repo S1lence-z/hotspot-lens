@@ -1,4 +1,6 @@
 import * as assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { DEFAULT_SETTINGS } from '../../../settings/models';
 import { MAX_DAYS, sanitize } from '../../../settings/sanitize';
 
@@ -13,5 +15,18 @@ suite('sanitize', () => {
 		assert.equal(sanitize({ days: 30.9 }).days, 30);
 		assert.equal(sanitize({ days: -5 }).days, 1);
 		assert.equal(sanitize({ days: 1e9 }).days, MAX_DAYS);
+	});
+
+	test('patterns are trimmed, non-empty strings', () => {
+		assert.deepEqual(sanitize({ exclude: [' a/** ', '', '  ', 1, null] }).exclude, ['a/**']);
+		assert.deepEqual(sanitize({ excludeFromHotspots: [] }).excludeFromHotspots, []);
+		assert.deepEqual(sanitize({ exclude: 'a/**' }).exclude, []);
+	});
+
+	test('defaults match package.json', () => {
+		const { contributes } = JSON.parse(readFileSync(join(__dirname, '../../../../package.json'), 'utf8'));
+		for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
+			assert.deepEqual(contributes.configuration.properties[`hotspotLens.${key}`].default, value, key);
+		}
 	});
 });

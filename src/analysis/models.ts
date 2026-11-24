@@ -1,4 +1,5 @@
 import type { Commit } from '../git';
+import type { PathTest } from './globs';
 
 export interface Hotspot {
 	path: string;
@@ -19,6 +20,18 @@ export type HistoryIndex = ReadonlyMap<string, readonly Commit[]>;
 
 export interface Analysis {
 	root: string;
-	hotspots: Hotspot[];
 	index: HistoryIndex;
+	/** Line count of every analyzed file. */
+	lines: ReadonlyMap<string, number>;
+}
+
+export interface AnalyzeOptions {
+	days: number;
+	/** Glob patterns of files left out of the analysis. */
+	exclude: readonly string[];
+}
+
+export interface HotspotOptions {
+	hidden: PathTest;
+	limit: number;
 }

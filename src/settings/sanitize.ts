@@ -9,7 +9,17 @@ const integer = (value: unknown, min: number, max: number, fallback: number): nu
 		? Math.min(max, Math.max(min, Math.floor(value)))
 		: fallback;
 
+const patterns = (value: unknown, fallback: readonly string[]): string[] =>
+	Array.isArray(value)
+		? value
+			.filter((pattern: unknown): pattern is string => typeof pattern === 'string')
+			.map((pattern) => pattern.trim())
+			.filter((pattern) => pattern !== '')
+		: [...fallback];
+
 /** settings.json can hold any value, whatever the schema says. */
 export const sanitize = (raw: Partial<Record<keyof Settings, unknown>>): Settings => ({
 	days: integer(raw.days, 1, MAX_DAYS, DEFAULT_SETTINGS.days),
+	exclude: patterns(raw.exclude, DEFAULT_SETTINGS.exclude),
+	excludeFromHotspots: patterns(raw.excludeFromHotspots, DEFAULT_SETTINGS.excludeFromHotspots),
 });

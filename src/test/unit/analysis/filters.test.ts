@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { filterCommits } from '../../../analysis';
+import { filterCommits, textPaths } from '../../../analysis';
 import type { Commit } from '../../../git';
 import { commit } from './helpers';
 
@@ -21,6 +21,15 @@ suite('filterCommits', () => {
 		assert.deepEqual(
 			filterCommits([binary, commit('data', 'a.ts')], new Set(['data', 'a.ts'])),
 			[commit('a.ts')],
+		);
+	});
+});
+
+suite('textPaths', () => {
+	test('drops excluded paths', () => {
+		assert.deepEqual(
+			textPaths([commit('a.ts', 'gen/b.ts')], (path) => path.startsWith('gen/')),
+			new Set(['a.ts']),
 		);
 	});
 });

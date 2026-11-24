@@ -14,7 +14,7 @@ const CHANGES_TOGETHER_VIEW = 'hotspotLens.changesTogether';
 
 export const activate = async (context: vscode.ExtensionContext): Promise<void> => {
 	const log = vscode.window.createOutputChannel('Hotspot Lens', { log: true });
-	const hotspots = new HotspotsView();
+	const hotspots = new HotspotsView(HOTSPOTS_VIEW, readSettings());
 	const changesTogether = new ChangesTogetherView(CHANGES_TOGETHER_VIEW);
 	let latestRun = 0;
 
@@ -34,7 +34,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		let state: State;
 		let analysis: Analysis | undefined;
 		try {
-			analysis = await analyze(folder.uri.fsPath, readSettings().days);
+			analysis = await analyze(folder.uri.fsPath, readSettings());
 			state = analysis.index.size > 0 ? 'ready' : 'noHistory';
 		} catch (error) {
 			state = error instanceof GitError ? error.kind : 'failed';
@@ -52,13 +52,16 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
 	context.subscriptions.push(
 		log,
+		hotspots,
 		changesTogether,
-		vscode.window.registerTreeDataProvider(HOTSPOTS_VIEW, hotspots),
 		vscode.commands.registerCommand('hotspotLens.analyze', runWithProgress),
 		vscode.window.onDidChangeActiveTextEditor((editor) => changesTogether.setActiveFile(editor?.document.uri)),
 		vscode.workspace.onDidChangeConfiguration((event) => {
-			if (affects(event, 'days')) {
+			if (affects(event, 'days', 'exclude')) {
 				void runWithProgress();
+			}
+			if (affects(event, 'excludeFromHotspots')) {
+				hotspots.configure(readSettings());
 			}
 		}),
 	);
