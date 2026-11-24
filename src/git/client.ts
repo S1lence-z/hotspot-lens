@@ -1,14 +1,6 @@
 import { execFile } from 'node:child_process';
-import { COMMIT_MARKER } from './parse';
-
-export type GitErrorKind = 'noGit' | 'noRepo' | 'failed';
-
-export class GitError extends Error {
-	constructor(readonly kind: GitErrorKind, message: string) {
-		super(message);
-		this.name = 'GitError';
-	}
-}
+import { GitError } from './errors';
+import { COMMIT_MARKER } from './parser';
 
 const runGit = (folder: string, args: readonly string[]): Promise<string> =>
 	new Promise((resolve, reject) => {

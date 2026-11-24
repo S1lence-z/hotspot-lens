@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
-import { analyze } from './analyze';
-import type { Analysis } from './analyze';
+import { analyze } from './analysis';
+import type { Analysis } from './analysis';
 import { GitError } from './git';
 import type { GitErrorKind } from './git';
 import { ChangesTogetherView, HotspotsView } from './views';

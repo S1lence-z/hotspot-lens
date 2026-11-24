@@ -2,8 +2,7 @@ import { realpathSync } from 'node:fs';
 import { basename, relative, sep } from 'node:path';
 import * as vscode from 'vscode';
 import { changesTogether } from '../analysis';
-import type { CoChange } from '../analysis';
-import type { Analysis } from '../analyze';
+import type { Analysis, CoChange } from '../analysis';
 import { fileItem } from './fileItem';
 
 const LIMIT = 5;

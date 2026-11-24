@@ -1,14 +1,9 @@
-import { buildIndex, filterCommits, hotspots, textPaths } from './analysis';
-import type { HistoryIndex, Hotspot } from './analysis';
-import { countAllLines } from './files';
-import { findRepoRoot, readLog } from './git';
-import { parseLog } from './parse';
-
-export interface Analysis {
-	root: string;
-	hotspots: Hotspot[];
-	index: HistoryIndex;
-}
+import { findRepoRoot, parseLog, readLog } from '../git';
+import { filterCommits, textPaths } from './filters';
+import { buildIndex } from './historyIndex';
+import { hotspots } from './hotspots';
+import { countAllLines } from './lineCounts';
+import type { Analysis } from './models';
 
 const HOTSPOT_LIMIT = 20;
 

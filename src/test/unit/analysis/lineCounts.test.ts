@@ -2,9 +2,9 @@ import * as assert from 'node:assert/strict';
 import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { countAllLines, countLines } from '../../files';
+import { countAllLines, countLines } from '../../../analysis';
 
-suite('files', () => {
+suite('lineCounts', () => {
 	let root = '';
 
 	setup(async () => {

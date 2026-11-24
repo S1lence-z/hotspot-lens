@@ -1,5 +1,5 @@
 import * as assert from 'node:assert/strict';
-import { COMMIT_MARKER as C, parseLog } from '../../parse';
+import { COMMIT_MARKER as C, parseLog } from '../../../git';
 
 const text = (path: string) => ({ path, binary: false });
 

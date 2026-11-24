@@ -1,11 +1,4 @@
-export interface FileChange {
-	path: string;
-	binary: boolean;
-}
-
-export interface Commit {
-	files: FileChange[];
-}
+import type { Commit } from './models';
 
 /** Cannot start a numstat entry, which begins with a digit or `-`. */
 export const COMMIT_MARKER = '@commit';

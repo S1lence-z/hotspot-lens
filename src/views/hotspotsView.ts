@@ -1,6 +1,5 @@
 import * as vscode from 'vscode';
-import type { Hotspot } from '../analysis';
-import type { Analysis } from '../analyze';
+import type { Analysis, Hotspot } from '../analysis';
 import { fileItem, plural } from './fileItem';
 
 export class HotspotsView implements vscode.TreeDataProvider<Hotspot> {
