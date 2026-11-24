@@ -19,6 +19,9 @@ export class MissedCompanionsView implements vscode.TreeDataProvider<MissedCompa
 	private items: MissedCompanion[] = [];
 	private timer: NodeJS.Timeout | undefined;
 	private latestLoad = 0;
+	/** A reload was skipped while the panel was hidden. */
+	private stale = false;
+	private readonly visibility: vscode.Disposable;
 
 	constructor(
 		viewId: string,
@@ -26,6 +29,11 @@ export class MissedCompanionsView implements vscode.TreeDataProvider<MissedCompa
 		private readonly onError: (error: unknown) => void,
 	) {
 		this.tree = vscode.window.createTreeView(viewId, { treeDataProvider: this });
+		this.visibility = this.tree.onDidChangeVisibility(({ visible }) => {
+			if (visible && this.stale) {
+				void this.reload();
+			}
+		});
 	}
 
 	async update(analysis: Analysis | undefined): Promise<void> {
@@ -56,12 +64,19 @@ export class MissedCompanionsView implements vscode.TreeDataProvider<MissedCompa
 	dispose(): void {
 		clearTimeout(this.timer);
 		this.latestLoad++;
+		this.visibility.dispose();
 		this.tree.dispose();
 		this.changed.dispose();
 	}
 
 	private async reload(): Promise<void> {
 		clearTimeout(this.timer);
+		// git status is not worth running for a panel nobody sees.
+		this.stale = !this.tree.visible;
+		if (this.stale) {
+			this.refresh();
+			return;
+		}
 		const id = ++this.latestLoad;
 		let edited: ReadonlySet<string> | undefined;
 		let failed = false;
