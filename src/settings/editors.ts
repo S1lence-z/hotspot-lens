@@ -122,4 +122,11 @@ const EDITORS: Record<SettingRow, () => Promise<void>> = {
 	exclude: () => editPatterns('exclude', 'Hide Everywhere'),
 };
 
-export const editSetting = (row: SettingRow): Promise<void> => EDITORS[row]();
+const isRow = (value: unknown): value is SettingRow => typeof value === 'string' && Object.hasOwn(EDITORS, value);
+
+/** The argument comes from a tree row or a command link, so it is checked. */
+export const editSetting = async (row: unknown): Promise<void> => {
+	if (isRow(row)) {
+		await EDITORS[row]();
+	}
+};
