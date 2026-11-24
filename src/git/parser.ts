@@ -15,9 +15,10 @@ export const parseLog = (output: string): Commit[] => {
 			// git may put the first numstat entry in the same NUL-separated token.
 			entry = entry.slice(COMMIT_MARKER.length).trimStart();
 		}
-		const [, added, , path] = NUMSTAT.exec(entry) ?? [];
+		const [, added, deleted, path] = NUMSTAT.exec(entry) ?? [];
 		if (path !== undefined) {
-			commits.at(-1)?.files.push({ path, binary: added === '-' });
+			const binary = added === '-';
+			commits.at(-1)?.files.push({ path, binary, changedLines: binary ? 0 : Number(added) + Number(deleted) });
 		}
 	}
 	return commits;

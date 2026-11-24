@@ -27,6 +27,12 @@
         "title": "Analyze",
         "category": "Hotspot Lens",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "hotspotLens.sortHotspots",
+        "title": "Sort Hotspots…",
+        "category": "Hotspot Lens",
+        "icon": "$(list-ordered)"
       }
     ],
     "menus": {
@@ -34,7 +40,12 @@
         {
           "command": "hotspotLens.analyze",
           "when": "view == hotspotLens.hotspots || view == hotspotLens.changesTogether",
-          "group": "navigation"
+          "group": "navigation@2"
+        },
+        {
+          "command": "hotspotLens.sortHotspots",
+          "when": "view == hotspotLens.hotspots",
+          "group": "navigation@1"
         }
       ]
     },
@@ -71,6 +82,23 @@
             "**/__tests__/**"
           ],
           "description": "Glob patterns of files to hide from Hotspots only. The other panels still show them, so that a forgotten test is noticed."
+        },
+        "hotspotLens.sortBy": {
+          "type": "string",
+          "enum": [
+            "score",
+            "commits",
+            "changedLines",
+            "lines"
+          ],
+          "enumDescriptions": [
+            "Changes × file length",
+            "Commits that touched the file",
+            "Lines added + deleted",
+            "Lines in the file now"
+          ],
+          "default": "score",
+          "description": "What Hotspots are sorted by."
         }
       }
     },

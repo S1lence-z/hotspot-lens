@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { hotspots, matcher } from '../analysis';
 import type { Analysis, Hotspot } from '../analysis';
+import { SORT_LABELS } from '../settings';
 import type { Settings } from '../settings';
 import { fileItem, plural } from './fileItem';
 
@@ -31,8 +32,13 @@ export class HotspotsView implements vscode.TreeDataProvider<Hotspot>, vscode.Di
 		return parent ? [] : this.items;
 	}
 
-	getTreeItem({ path, commits, lines }: Hotspot): vscode.TreeItem {
-		return fileItem(this.analysis?.root ?? '', path, `${plural(commits, 'change')} · ${plural(lines, 'line')}`);
+	getTreeItem({ path, commits, changedLines, lines }: Hotspot): vscode.TreeItem {
+		const stats = [
+			plural(commits, 'change'),
+			`${plural(changedLines, 'line')} changed`,
+			plural(lines, 'line'),
+		].join(' · ');
+		return fileItem(this.analysis?.root ?? '', path, stats);
 	}
 
 	dispose(): void {
@@ -43,8 +49,13 @@ export class HotspotsView implements vscode.TreeDataProvider<Hotspot>, vscode.Di
 	private refresh(): void {
 		const { analysis, settings } = this;
 		this.items = analysis
-			? hotspots(analysis, { hidden: matcher(settings.excludeFromHotspots), limit: LIMIT })
+			? hotspots(analysis, {
+				sortBy: settings.sortBy,
+				hidden: matcher(settings.excludeFromHotspots),
+				limit: LIMIT,
+			})
 			: [];
+		this.tree.description = `by ${SORT_LABELS[settings.sortBy].toLowerCase()}`;
 		this.tree.message = analysis && this.items.length === 0
 			? 'Every analyzed file is hidden by the "Hide from Hotspots" patterns.'
 			: undefined;

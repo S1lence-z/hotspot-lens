@@ -10,8 +10,20 @@ export const readSettings = (): Settings => {
 		days: config.get<unknown>('days'),
 		exclude: config.get<unknown>('exclude'),
 		excludeFromHotspots: config.get<unknown>('excludeFromHotspots'),
+		sortBy: config.get<unknown>('sortBy'),
 	});
 };
 
 export const affects = (event: vscode.ConfigurationChangeEvent, ...keys: (keyof Settings)[]): boolean =>
 	keys.some((key) => event.affectsConfiguration(`${SECTION}.${key}`));
+
+/** Saves where the value is already set: in the workspace, or else in the user settings. */
+export const writeSetting = async <K extends keyof Settings>(key: K, value: Settings[K]): Promise<void> => {
+	const config = vscode.workspace.getConfiguration(SECTION);
+	const inWorkspace = config.inspect(key)?.workspaceValue !== undefined;
+	await config.update(
+		key,
+		value,
+		inWorkspace ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global,
+	);
+};

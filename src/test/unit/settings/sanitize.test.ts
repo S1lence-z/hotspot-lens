@@ -23,6 +23,11 @@ suite('sanitize', () => {
 		assert.deepEqual(sanitize({ exclude: 'a/**' }).exclude, []);
 	});
 
+	test('unknown sort keys fall back', () => {
+		assert.equal(sanitize({ sortBy: 'lines' }).sortBy, 'lines');
+		assert.equal(sanitize({ sortBy: 'path' }).sortBy, 'score');
+	});
+
 	test('defaults match package.json', () => {
 		const { contributes } = JSON.parse(readFileSync(join(__dirname, '../../../../package.json'), 'utf8'));
 		for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {

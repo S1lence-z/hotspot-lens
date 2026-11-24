@@ -5,6 +5,8 @@ export interface Hotspot {
 	path: string;
 	commits: number;
 	lines: number;
+	/** Added plus deleted over all analyzed commits. */
+	changedLines: number;
 	score: number;
 }
 
@@ -23,6 +25,7 @@ export interface Analysis {
 	index: HistoryIndex;
 	/** Line count of every analyzed file. */
 	lines: ReadonlyMap<string, number>;
+	changedLines: ReadonlyMap<string, number>;
 }
 
 export interface AnalyzeOptions {
@@ -31,7 +34,12 @@ export interface AnalyzeOptions {
 	exclude: readonly string[];
 }
 
+export const SORT_KEYS = ['score', 'commits', 'changedLines', 'lines'] as const;
+
+export type SortKey = (typeof SORT_KEYS)[number];
+
 export interface HotspotOptions {
+	sortBy: SortKey;
 	hidden: PathTest;
 	limit: number;
 }

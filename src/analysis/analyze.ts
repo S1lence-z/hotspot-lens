@@ -1,4 +1,5 @@
 import { findRepoRoot, parseLog, readLog } from '../git';
+import { sumChangedLines } from './changedLines';
 import { filterCommits, textPaths } from './filters';
 import { matcher } from './globs';
 import { buildIndex } from './historyIndex';
@@ -9,5 +10,6 @@ export const analyze = async (folder: string, { days, exclude }: AnalyzeOptions)
 	const root = await findRepoRoot(folder);
 	const commits = parseLog(await readLog(root, days));
 	const lines = await countAllLines(root, textPaths(commits, matcher(exclude)));
-	return { root, lines, index: buildIndex(filterCommits(commits, lines)) };
+	const kept = filterCommits(commits, lines);
+	return { root, lines, changedLines: sumChangedLines(kept), index: buildIndex(kept) };
 };

@@ -3,7 +3,7 @@ import { analyze } from './analysis';
 import type { Analysis } from './analysis';
 import { GitError } from './git';
 import type { GitErrorKind } from './git';
-import { affects, readSettings } from './settings';
+import { affects, editSort, readSettings } from './settings';
 import { ChangesTogetherView, HotspotsView } from './views';
 
 /** Matched by the `viewsWelcome` conditions in package.json. */
@@ -55,12 +55,13 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		hotspots,
 		changesTogether,
 		vscode.commands.registerCommand('hotspotLens.analyze', runWithProgress),
+		vscode.commands.registerCommand('hotspotLens.sortHotspots', editSort),
 		vscode.window.onDidChangeActiveTextEditor((editor) => changesTogether.setActiveFile(editor?.document.uri)),
 		vscode.workspace.onDidChangeConfiguration((event) => {
 			if (affects(event, 'days', 'exclude')) {
 				void runWithProgress();
 			}
-			if (affects(event, 'excludeFromHotspots')) {
+			if (affects(event, 'excludeFromHotspots', 'sortBy')) {
 				hotspots.configure(readSettings());
 			}
 		}),

@@ -17,7 +17,7 @@ suite('filterCommits', () => {
 	});
 
 	test('drops a path from every commit once any commit reports it as binary', () => {
-		const binary: Commit = { files: [{ path: 'data', binary: true }] };
+		const binary: Commit = { files: [{ path: 'data', binary: true, changedLines: 0 }] };
 		assert.deepEqual(
 			filterCommits([binary, commit('data', 'a.ts')], new Set(['data', 'a.ts'])),
 			[commit('a.ts')],

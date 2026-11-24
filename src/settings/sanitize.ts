@@ -1,3 +1,4 @@
+import { SORT_KEYS } from '../analysis';
 import { DEFAULT_SETTINGS } from './models';
 import type { Settings } from './models';
 
@@ -22,4 +23,5 @@ export const sanitize = (raw: Partial<Record<keyof Settings, unknown>>): Setting
 	days: integer(raw.days, 1, MAX_DAYS, DEFAULT_SETTINGS.days),
 	exclude: patterns(raw.exclude, DEFAULT_SETTINGS.exclude),
 	excludeFromHotspots: patterns(raw.excludeFromHotspots, DEFAULT_SETTINGS.excludeFromHotspots),
+	sortBy: SORT_KEYS.find((key) => key === raw.sortBy) ?? DEFAULT_SETTINGS.sortBy,
 });
