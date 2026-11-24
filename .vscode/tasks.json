@@ -1,0 +1,44 @@
+// See https://go.microsoft.com/fwlink/?LinkId=733558
+// for the documentation about the tasks.json format
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "watch",
+			"dependsOn": ["npm: watch:tsc", "npm: watch:esbuild"],
+			"presentation": { "reveal": "never" },
+			"group": { "kind": "build", "isDefault": true }
+		},
+		{
+			"type": "npm",
+			"script": "watch:esbuild",
+			"label": "npm: watch:esbuild",
+			"group": "build",
+			"isBackground": true,
+			"presentation": { "group": "watch", "reveal": "never" },
+			// Inline, so F5 works without the esbuild-problem-matchers extension.
+			"problemMatcher": {
+				"owner": "esbuild",
+				"fileLocation": ["relative", "${workspaceFolder}"],
+				"pattern": [
+					{ "regexp": "^✘ \\[ERROR\\] (.*)$", "message": 1 },
+					{ "regexp": "^\\s+(.+):(\\d+):(\\d+):$", "file": 1, "line": 2, "column": 3 }
+				],
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "\\[watch\\] build started",
+					"endsPattern": "\\[watch\\] build finished"
+				}
+			}
+		},
+		{
+			"type": "npm",
+			"script": "watch:tsc",
+			"label": "npm: watch:tsc",
+			"group": "build",
+			"isBackground": true,
+			"presentation": { "group": "watch", "reveal": "never" },
+			"problemMatcher": "$tsc-watch"
+		}
+	]
+}
