@@ -28,6 +28,12 @@ suite('sanitize', () => {
 		assert.equal(sanitize({ sortBy: 'path' }).sortBy, 'score');
 	});
 
+	test('thresholds stay within range', () => {
+		assert.equal(sanitize({ missedMinPercent: 0 }).missedMinPercent, 1);
+		assert.equal(sanitize({ missedMinPercent: 150 }).missedMinPercent, 100);
+		assert.equal(sanitize({ missedMinCommits: 1 }).missedMinCommits, 2);
+	});
+
 	test('defaults match package.json', () => {
 		const { contributes } = JSON.parse(readFileSync(join(__dirname, '../../../../package.json'), 'utf8'));
 		for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {

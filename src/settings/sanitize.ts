@@ -4,6 +4,7 @@ import type { Settings } from './models';
 
 /** Dates before 1970 are outside what git accepts. */
 export const MAX_DAYS = 18250;
+export const MAX_COMMITS = 1000;
 
 const integer = (value: unknown, min: number, max: number, fallback: number): number =>
 	typeof value === 'number' && Number.isFinite(value)
@@ -24,4 +25,6 @@ export const sanitize = (raw: Partial<Record<keyof Settings, unknown>>): Setting
 	exclude: patterns(raw.exclude, DEFAULT_SETTINGS.exclude),
 	excludeFromHotspots: patterns(raw.excludeFromHotspots, DEFAULT_SETTINGS.excludeFromHotspots),
 	sortBy: SORT_KEYS.find((key) => key === raw.sortBy) ?? DEFAULT_SETTINGS.sortBy,
+	missedMinPercent: integer(raw.missedMinPercent, 1, 100, DEFAULT_SETTINGS.missedMinPercent),
+	missedMinCommits: integer(raw.missedMinCommits, 2, MAX_COMMITS, DEFAULT_SETTINGS.missedMinCommits),
 });

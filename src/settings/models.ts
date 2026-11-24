@@ -7,6 +7,9 @@ export interface Settings {
 	/** Glob patterns hidden from Hotspots only. */
 	excludeFromHotspots: string[];
 	sortBy: SortKey;
+	/** Missed Companions: smallest share of an edited file's commits, 1–100. */
+	missedMinPercent: number;
+	missedMinCommits: number;
 }
 
 /** Must match the defaults in package.json. */
@@ -23,4 +26,6 @@ export const DEFAULT_SETTINGS: Settings = {
 		'**/__tests__/**',
 	],
 	sortBy: 'score',
+	missedMinPercent: 50,
+	missedMinCommits: 5,
 };

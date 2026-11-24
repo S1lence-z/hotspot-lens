@@ -4,24 +4,28 @@ import type { Analysis } from './analysis';
 import { GitError } from './git';
 import type { GitErrorKind } from './git';
 import { affects, editSort, readSettings } from './settings';
-import { ChangesTogetherView, HotspotsView } from './views';
+import { ChangesTogetherView, HotspotsView, MissedCompanionsView } from './views';
 
 /** Matched by the `viewsWelcome` conditions in package.json. */
 type State = 'loading' | 'ready' | 'noFolder' | 'noHistory' | GitErrorKind;
 
 const HOTSPOTS_VIEW = 'hotspotLens.hotspots';
 const CHANGES_TOGETHER_VIEW = 'hotspotLens.changesTogether';
+const MISSED_COMPANIONS_VIEW = 'hotspotLens.missedCompanions';
 
 export const activate = async (context: vscode.ExtensionContext): Promise<void> => {
 	const log = vscode.window.createOutputChannel('Hotspot Lens', { log: true });
 	const hotspots = new HotspotsView(HOTSPOTS_VIEW, readSettings());
+	const logError = (error: unknown): void => log.error(error instanceof Error ? error : String(error));
 	const changesTogether = new ChangesTogetherView(CHANGES_TOGETHER_VIEW);
+	const missedCompanions = new MissedCompanionsView(MISSED_COMPANIONS_VIEW, readSettings(), logError);
 	let latestRun = 0;
 
 	const show = async (state: State, analysis?: Analysis): Promise<void> => {
 		hotspots.update(analysis);
 		changesTogether.update(analysis);
 		await vscode.commands.executeCommand('setContext', 'hotspotLens.state', state);
+		await missedCompanions.update(analysis);
 	};
 
 	const run = async (): Promise<void> => {
@@ -38,7 +42,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 			state = analysis.index.size > 0 ? 'ready' : 'noHistory';
 		} catch (error) {
 			state = error instanceof GitError ? error.kind : 'failed';
-			log.error(error instanceof Error ? error : String(error));
+			logError(error);
 		}
 		// A newer run supersedes this one.
 		if (id === latestRun) {
@@ -54,15 +58,25 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		log,
 		hotspots,
 		changesTogether,
+		missedCompanions,
 		vscode.commands.registerCommand('hotspotLens.analyze', runWithProgress),
 		vscode.commands.registerCommand('hotspotLens.sortHotspots', editSort),
 		vscode.window.onDidChangeActiveTextEditor((editor) => changesTogether.setActiveFile(editor?.document.uri)),
+		vscode.workspace.onDidSaveTextDocument(() => missedCompanions.scheduleReload()),
+		vscode.window.onDidChangeWindowState(({ focused }) => {
+			if (focused) {
+				missedCompanions.scheduleReload();
+			}
+		}),
 		vscode.workspace.onDidChangeConfiguration((event) => {
 			if (affects(event, 'days', 'exclude')) {
 				void runWithProgress();
 			}
 			if (affects(event, 'excludeFromHotspots', 'sortBy')) {
 				hotspots.configure(readSettings());
+			}
+			if (affects(event, 'missedMinPercent', 'missedMinCommits')) {
+				missedCompanions.configure(readSettings());
 			}
 		}),
 	);
