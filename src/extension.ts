@@ -3,6 +3,7 @@ import { analyze } from './analysis';
 import type { Analysis } from './analysis';
 import { GitError } from './git';
 import type { GitErrorKind } from './git';
+import { affects, readSettings } from './settings';
 import { ChangesTogetherView, HotspotsView } from './views';
 
 /** Matched by the `viewsWelcome` conditions in package.json. */
@@ -10,13 +11,6 @@ type State = 'loading' | 'ready' | 'noFolder' | 'noHistory' | GitErrorKind;
 
 const HOTSPOTS_VIEW = 'hotspotLens.hotspots';
 const CHANGES_TOGETHER_VIEW = 'hotspotLens.changesTogether';
-const DEFAULT_MONTHS = 6;
-
-const configuredMonths = (): number => {
-	// settings.json can hold any value, whatever the schema says.
-	const months = vscode.workspace.getConfiguration('hotspotLens').get<unknown>('months');
-	return typeof months === 'number' && Number.isFinite(months) ? Math.max(1, Math.floor(months)) : DEFAULT_MONTHS;
-};
 
 export const activate = async (context: vscode.ExtensionContext): Promise<void> => {
 	const log = vscode.window.createOutputChannel('Hotspot Lens', { log: true });
@@ -40,7 +34,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		let state: State;
 		let analysis: Analysis | undefined;
 		try {
-			analysis = await analyze(folder.uri.fsPath, configuredMonths());
+			analysis = await analyze(folder.uri.fsPath, readSettings().days);
 			state = analysis.index.size > 0 ? 'ready' : 'noHistory';
 		} catch (error) {
 			state = error instanceof GitError ? error.kind : 'failed';
@@ -63,7 +57,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		vscode.commands.registerCommand('hotspotLens.analyze', runWithProgress),
 		vscode.window.onDidChangeActiveTextEditor((editor) => changesTogether.setActiveFile(editor?.document.uri)),
 		vscode.workspace.onDidChangeConfiguration((event) => {
-			if (event.affectsConfiguration('hotspotLens.months')) {
+			if (affects(event, 'days')) {
 				void runWithProgress();
 			}
 		}),
