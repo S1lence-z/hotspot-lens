@@ -7,9 +7,9 @@ import type { Analysis } from './models';
 
 const HOTSPOT_LIMIT = 20;
 
-export const analyze = async (folder: string, months: number): Promise<Analysis> => {
+export const analyze = async (folder: string, days: number): Promise<Analysis> => {
 	const root = await findRepoRoot(folder);
-	const commits = parseLog(await readLog(root, months));
+	const commits = parseLog(await readLog(root, days));
 	const lines = await countAllLines(root, textPaths(commits));
 	const index = buildIndex(filterCommits(commits, lines));
 	return { root, hotspots: hotspots(index, lines, HOTSPOT_LIMIT), index };

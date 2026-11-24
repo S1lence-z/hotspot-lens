@@ -26,12 +26,12 @@ const runGit = (folder: string, args: readonly string[]): Promise<string> =>
 export const findRepoRoot = async (folder: string): Promise<string> =>
 	(await runGit(folder, ['rev-parse', '--show-toplevel'])).replace(/\r?\n$/, '');
 
-export const readLog = async (root: string, months: number): Promise<string> => {
+export const readLog = async (root: string, days: number): Promise<string> => {
 	try {
 		return await runGit(root, [
 			'-c', 'log.showSignature=false',
 			'log',
-			`--since=${months} months ago`,
+			`--since=${days} days ago`,
 			'--no-renames',
 			'--no-merges',
 			'--no-ext-diff',
