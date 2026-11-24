@@ -46,7 +46,8 @@ export const readLog = async (root: string, months: number): Promise<string> => 
 			'--no-color',
 			'--numstat',
 			'-z',
-			`--format=${COMMIT_MARKER}`,
+			// git rejects a format without % placeholders unless it is prefixed.
+			`--format=tformat:${COMMIT_MARKER}`,
 		]);
 	} catch (error) {
 		if (error instanceof GitError && error.message.includes('does not have any commits yet')) {

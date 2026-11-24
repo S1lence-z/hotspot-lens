@@ -12,7 +12,7 @@ export const COMMIT_MARKER = '@commit';
 
 const NUMSTAT = /^(\d+|-)\t(\d+|-)\t(.+)$/s;
 
-/** Parses `git log --numstat -z --format=<COMMIT_MARKER>`. */
+/** Parses `git log --numstat -z --format=tformat:<COMMIT_MARKER>`. */
 export const parseLog = (output: string): Commit[] => {
 	const commits: Commit[] = [];
 	for (const token of output.split('\0')) {
