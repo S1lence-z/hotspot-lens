@@ -6,16 +6,20 @@ A VS Code extension that shows which files in a git repo are risky to change, an
 
 ## Features
 
-- **Hotspots panel:** the top 20 files by `commits × lines`. Click a file to open it.
-- **Changes Together panel:** the top 5 files that most often changed in the same commits as the open file.
-- **`Hotspot Lens: Analyze`:** a command that re-runs the analysis.
-- **`hotspotLens.months`:** a setting for how many months of history to analyze (default 6).
+- **Hotspots:** the top 20 files by `commits × lines`, or sorted by changes, lines changed or file length.
+- **Changes Together:** the top 5 files that most often changed in the same commits as the open file.
+- **Missed Companions:** unedited files that usually change with the ones you've edited.
+- **Settings:** the history period, sort order, thresholds and exclude patterns. Click a row to change it.
+- **Refresh button** and **`Hotspot Lens: Analyze`:** re-run the analysis.
+
+Click a file in any panel to open it. Test files are hidden from Hotspots by default.
 
 ## Limits
 
 - It's a heuristic, not proof: a big, often-changed file can be fine, and files can change together by coincidence.
 - Only the first workspace folder is analyzed.
 - A renamed file's history starts over at the rename.
+- New commits show up after a refresh.
 
 ## Development
 
