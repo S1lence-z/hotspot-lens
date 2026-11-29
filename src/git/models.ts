@@ -6,5 +6,7 @@ export interface FileChange {
 }
 
 export interface Commit {
+	/** Committer date in Unix seconds, the date `--since` filters by. */
+	time: number;
 	files: FileChange[];
 }

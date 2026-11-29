@@ -37,6 +37,6 @@ export const filterCommits = (
 ): Commit[] => {
 	const kept = textPaths(commits);
 	return commits
-		.map(({ files }) => ({ files: files.filter(({ path }) => kept.has(path) && existing.has(path)) }))
+		.map(({ files, ...commit }) => ({ ...commit, files: files.filter(({ path }) => kept.has(path) && existing.has(path)) }))
 		.filter(({ files }) => files.length > 0);
 };

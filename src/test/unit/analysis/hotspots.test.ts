@@ -1,13 +1,14 @@
 import * as assert from 'node:assert/strict';
-import { buildIndex, hotspots, sumChangedLines } from '../../../analysis';
+import { buildIndex, hotspots, latestChanges, sumChangedLines } from '../../../analysis';
 import type { HotspotOptions } from '../../../analysis';
 import type { Commit } from '../../../git';
-import { commit, paths, times } from './helpers';
+import { at, commit, paths, times } from './helpers';
 
 const analyzed = (commits: readonly Commit[], lines: Record<string, number>) => ({
 	index: buildIndex(commits),
 	lines: new Map(Object.entries(lines)),
 	changedLines: sumChangedLines(commits),
+	lastChanged: latestChanges(commits),
 });
 
 const options = (overrides: Partial<HotspotOptions> = {}): HotspotOptions => ({
@@ -24,14 +25,14 @@ suite('hotspots', () => {
 			{ 'OrderService.ts': 920, 'UserApi.ts': 300, 'config.ts': 2000 },
 		);
 		assert.deepEqual(hotspots(analysis, options()), [
-			{ path: 'OrderService.ts', commits: 48, lines: 920, changedLines: 48, score: 44160 },
-			{ path: 'UserApi.ts', commits: 60, lines: 300, changedLines: 60, score: 18000 },
-			{ path: 'config.ts', commits: 5, lines: 2000, changedLines: 5, score: 10000 },
+			{ path: 'OrderService.ts', commits: 48, lines: 920, changedLines: 48, score: 44160, lastChanged: 0 },
+			{ path: 'UserApi.ts', commits: 60, lines: 300, changedLines: 60, score: 18000, lastChanged: 0 },
+			{ path: 'config.ts', commits: 5, lines: 2000, changedLines: 5, score: 10000, lastChanged: 0 },
 		]);
 	});
 
 	test('orders by each sort key', () => {
-		const rewrite: Commit = { files: [{ path: 'rewritten.ts', binary: false, changedLines: 500 }] };
+		const rewrite: Commit = { time: 0, files: [{ path: 'rewritten.ts', binary: false, changedLines: 500 }] };
 		const analysis = analyzed(
 			[...times(9, 'often.ts'), ...times(5, 'score.ts'), commit('long.ts'), rewrite],
 			{ 'often.ts': 10, 'score.ts': 100, 'long.ts': 400, 'rewritten.ts': 50 },
@@ -46,6 +47,11 @@ suite('hotspots', () => {
 	test('breaks ties by score, then path', () => {
 		const analysis = analyzed([commit('c.ts', 'b.ts', 'a.ts')], { 'a.ts': 1, 'b.ts': 1, 'c.ts': 2 });
 		assert.deepEqual(paths(hotspots(analysis, options({ sortBy: 'commits' }))), ['c.ts', 'a.ts', 'b.ts']);
+	});
+
+	test('carries the newest commit time', () => {
+		const analysis = analyzed([at(100, 'a.ts'), at(300, 'a.ts', 'b.ts'), at(200, 'a.ts')], { 'a.ts': 1, 'b.ts': 1 });
+		assert.deepEqual(hotspots(analysis, options()).map(({ lastChanged }) => lastChanged), [300, 300]);
 	});
 
 	test('cuts to the limit', () => {

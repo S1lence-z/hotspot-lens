@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process';
 import { GitError } from './errors';
-import { COMMIT_MARKER } from './parser';
+import { LOG_FORMAT } from './parser';
 
 const runGit = (folder: string, args: readonly string[]): Promise<string> =>
 	new Promise((resolve, reject) => {
@@ -42,8 +42,7 @@ export const readLog = async (root: string, days: number): Promise<string> => {
 			'--no-color',
 			'--numstat',
 			'-z',
-			// git rejects a format without % placeholders unless it is prefixed.
-			`--format=tformat:${COMMIT_MARKER}`,
+			`--format=${LOG_FORMAT}`,
 		]);
 	} catch (error) {
 		if (error instanceof GitError && error.message.includes('does not have any commits yet')) {

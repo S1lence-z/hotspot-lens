@@ -8,6 +8,13 @@ export interface Hotspot {
 	/** Added plus deleted over all analyzed commits. */
 	changedLines: number;
 	score: number;
+	/** Newest analyzed commit, in Unix seconds. */
+	lastChanged: number;
+}
+
+/** Totals of the files directly in a folder; `path` is `''` for the repo root. */
+export interface FolderHotspot extends Hotspot {
+	files: number;
 }
 
 export interface CoChange {
@@ -39,6 +46,7 @@ export interface Analysis {
 	/** Line count of every analyzed file. */
 	lines: ReadonlyMap<string, number>;
 	changedLines: ReadonlyMap<string, number>;
+	lastChanged: ReadonlyMap<string, number>;
 }
 
 export interface AnalyzeOptions {
