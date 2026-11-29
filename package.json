@@ -2,7 +2,7 @@
 	"name": "hotspot-lens",
 	"displayName": "Hotspot Lens",
 	"description": "Shows which files in a git repo are risky to change, and which files usually change together.",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"icon": "media/icon.png",
 	"publisher": "JiriZelenka",
 	"license": "MIT",
@@ -14,11 +14,20 @@
 		"vscode": "^1.100.0"
 	},
 	"categories": [
+		"Visualization",
 		"Other"
 	],
-	"activationEvents": [
-		"onStartupFinished"
+	"keywords": [
+		"git",
+		"hotspots",
+		"churn",
+		"code quality",
+		"technical debt",
+		"coupling",
+		"change coupling",
+		"history"
 	],
+	"activationEvents": [],
 	"main": "./dist/extension.js",
 	"capabilities": {
 		"virtualWorkspaces": false,
