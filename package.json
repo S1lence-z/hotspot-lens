@@ -3,6 +3,11 @@
   "displayName": "Hotspot Lens",
   "description": "Shows which files in a git repo are risky to change, and which files usually change together.",
   "version": "0.0.1",
+  "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/S1lence-z/hotspot-lens"
+  },
   "engines": {
     "vscode": "^1.100.0"
   },
