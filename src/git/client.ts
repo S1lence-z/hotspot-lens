@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process';
+import { resolve } from 'node:path';
 import { GitError } from './errors';
+import type { GitDirs } from './models';
 import { LOG_FORMAT } from './parser';
 
 const runGit = (folder: string, args: readonly string[]): Promise<string> =>
@@ -26,6 +28,13 @@ const runGit = (folder: string, args: readonly string[]): Promise<string> =>
 
 export const findRepoRoot = async (folder: string): Promise<string> =>
 	(await runGit(folder, ['rev-parse', '--show-toplevel'])).replace(/\r?\n$/, '');
+
+export const findGitDirs = async (root: string): Promise<GitDirs> => {
+	const [gitDir = '', commonDir = ''] = (await runGit(root, ['rev-parse', '--absolute-git-dir', '--git-common-dir']))
+		.split(/\r?\n/);
+	// git prints the common dir relative to the folder it ran in.
+	return { gitDir, commonDir: resolve(root, commonDir) };
+};
 
 export const readStatus = (root: string): Promise<string> =>
 	runGit(root, ['status', '--porcelain=v1', '-z', '--no-renames', '--untracked-files=all']);

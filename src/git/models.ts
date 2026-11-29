@@ -10,3 +10,10 @@ export interface Commit {
 	time: number;
 	files: FileChange[];
 }
+
+export interface GitDirs {
+	/** Holds `HEAD` and `index`; a linked worktree has its own. */
+	gitDir: string;
+	/** Holds `refs`; shared by all worktrees. */
+	commonDir: string;
+}
