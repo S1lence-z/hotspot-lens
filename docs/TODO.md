@@ -15,7 +15,7 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
   - The age is that of the newest analyzed commit (committer date).
   - `hotspotLens.sortBy`: score, changes, lines changed (added + deleted) or file length.
   - Paths matching `hotspotLens.excludeFromHotspots` (tests by default) are hidden here only.
-- **Folder Hotspots:** the same ranking, sort order and hidden patterns for folders, top 20. A folder counts only the files directly in it, and a commit touching several of them counts once. A row opens to that folder's files. An info button in the title bar explains this.
+- **Folder Hotspots:** the same ranking, sort order and hidden patterns for folders, top 20. A folder counts only the files directly in it, and a commit touching several of them counts once. A row opens to that folder's files.
 - **Changes Together**, for the active file:
   - For every commit that touched the active file, count the other files in it.
   - Keep files with ≥ 2 shared commits and show the top 5 by count (ties broken by path).
@@ -25,6 +25,7 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
   - Re-read on save, on window focus and after each analysis, but only while the panel is visible; a hidden panel catches up when shown. After a commit made inside VS Code it is stale until one of those.
 - **Layout:** `hotspotLens.viewAs` is `tree` (default) or `list`, for all three file panels; each has a toggle button.
   - A tree groups files under their folders. A chain of folders holding nothing else is one row. Folders and files keep the ranking order, so a folder sits where its best file would.
+- **Info buttons:** every panel has an ⓘ button in its title bar that explains what it shows (`src/views/about.ts`).
 - **Settings panel:** edits the `hotspotLens.*` settings, in the workspace if already set there, else in the user settings.
 - **Runs** on startup (`onStartupFinished`), on `Hotspot Lens: Analyze`, and when `hotspotLens.days` or `hotspotLens.exclude` changes.
 
@@ -36,7 +37,8 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
 - [ ] Commit, then focus the window or refresh: Missed Companions is up to date.
 - [ ] Change every Settings row: the panels update.
 - [ ] Sort Hotspots four ways; Folder Hotspots follows.
-- [ ] Open a folder in Folder Hotspots: its files and their ages match Hotspots. The info button explains the panel.
+- [ ] Open a folder in Folder Hotspots: its files and their ages match Hotspots.
+- [ ] Click the ⓘ button in each of the five panels.
 - [ ] Toggle tree and list in each panel: folders expand, files open, the button icon flips.
 - [ ] Add and remove a pattern in both lists.
 
