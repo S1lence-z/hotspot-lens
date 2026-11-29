@@ -8,7 +8,7 @@ Hotspot Lens reads the git history of the first workspace folder and shows it in
 - Only files that still exist. Binary files and lockfiles (`package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `go.sum` and similar) are left out.
 - Files matching **Hide everywhere** are left out of every panel.
 
-The analysis runs when VS Code starts, when you press the refresh button, and when the history or Hide everywhere changes.
+The analysis runs when you first open the Hotspot Lens tab, when you press the refresh button, after a commit, checkout or reset, and when the history or Hide everywhere changes.
 
 ## Hotspots
 
@@ -39,7 +39,7 @@ Files you haven't edited that usually change with files you have edited, accordi
 
 `71 % · with Order.ts (+1)` names the edited file with the strongest link; `+1` means one more edited file points to it too.
 
-The panel updates when you save, when the VS Code window gets focus, and on refresh.
+The panel updates when you save, stage, commit, stash or switch branches, when the VS Code window gets focus, and on refresh.
 
 ## Tree or list
 
@@ -66,8 +66,7 @@ Patterns are relative to the repository root, such as `**/generated/**`. A patte
 - It's a heuristic, not proof: a big, busy file can be fine, and files can change together by coincidence.
 - Only the first workspace folder is analyzed.
 - A renamed file's history starts over at the rename.
-- After a commit, Hotspots updates on refresh.
 
 ## Background
 
-Built for the NSWI126 course at Charles University; see the [specification](nswi126-tool-extension-specs.pdf).
+Built for the NSWI126 course at Charles University.

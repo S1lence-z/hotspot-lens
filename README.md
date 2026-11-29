@@ -4,6 +4,8 @@
 
 See which files in a git repository are risky to change, and which files usually change together with the one you're editing.
 
+<p align="center"><img src="media/screenshot.png" width="363" alt="The Hotspot Lens tab with the Hotspots, Folder Hotspots, Changes Together, Missed Companions and Settings panels"></p>
+
 ## Features
 
 - **Hotspots:** the files that change most often and are the longest, where bugs and slow changes tend to hide.
