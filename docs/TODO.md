@@ -15,7 +15,7 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
   - The age is that of the newest analyzed commit (committer date).
   - `hotspotLens.sortBy`: score, changes, lines changed (added + deleted) or file length.
   - Paths matching `hotspotLens.excludeFromHotspots` (tests by default) are hidden here only.
-- **Folder Hotspots:** the same ranking, sort order and hidden patterns for folders, top 20. A folder counts only the files directly in it, and a commit touching several of them counts once. A row opens to that folder's files.
+- **Folder Hotspots:** the same ranking, sort order and hidden patterns for folders, top 20. A folder counts only the files directly in it, and a commit touching several of them counts once. A row opens to that folder's files. An info button in the title bar explains this.
 - **Changes Together**, for the active file:
   - For every commit that touched the active file, count the other files in it.
   - Keep files with ≥ 2 shared commits and show the top 5 by count (ties broken by path).
@@ -36,7 +36,7 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
 - [ ] Commit, then focus the window or refresh: Missed Companions is up to date.
 - [ ] Change every Settings row: the panels update.
 - [ ] Sort Hotspots four ways; Folder Hotspots follows.
-- [ ] Open a folder in Folder Hotspots: its files and their ages match Hotspots.
+- [ ] Open a folder in Folder Hotspots: its files and their ages match Hotspots. The info button explains the panel.
 - [ ] Toggle tree and list in each panel: folders expand, files open, the button icon flips.
 - [ ] Add and remove a pattern in both lists.
 
