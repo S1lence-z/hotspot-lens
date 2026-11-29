@@ -41,7 +41,7 @@ export const ABOUT: readonly About[] = [
 		paragraphs: [
 			'Files you have not edited that usually change together with the ones you have, according to git status.',
 			'A file is listed when it was in a large enough share and number of an edited file\'s commits; see "Missed companions from" in Settings. Shows the top 10.',
-			'"71 % · with Order.ts (+1)" names the edited file with the strongest link; +1 means one more edited file points to it. The panel updates on save, on window focus and on refresh.',
+			'"71 % · with Order.ts (+1)" names the edited file with the strongest link; +1 means one more edited file points to it. The panel updates when you save, stage, commit or switch branches, on window focus and on refresh.',
 		],
 	},
 	{

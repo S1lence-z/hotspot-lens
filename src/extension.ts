@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { analyze } from './analysis';
 import type { Analysis } from './analysis';
-import { GitError } from './git';
-import type { GitErrorKind } from './git';
+import { findGitDirs, GitError } from './git';
+import type { GitDirs, GitErrorKind } from './git';
 import { affects, editSetting, editSort, readSettings, SECTION, setLayout } from './settings';
 import { ABOUT, ChangesTogetherView, FolderHotspotsView, HotspotsView, MissedCompanionsView, SettingsView, showAbout } from './views';
 
@@ -15,6 +15,25 @@ const CHANGES_TOGETHER_VIEW = 'hotspotLens.changesTogether';
 const MISSED_COMPANIONS_VIEW = 'hotspotLens.missedCompanions';
 const SETTINGS_VIEW = 'hotspotLens.settings';
 
+/** A commit can move HEAD several times; analyze once they settle. */
+const ANALYZE_DELAY_MS = 1000;
+
+const watchFiles = (base: string, pattern: string, listener: () => void): vscode.Disposable => {
+	const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.file(base), pattern));
+	watcher.onDidCreate(listener);
+	watcher.onDidChange(listener);
+	watcher.onDidDelete(listener);
+	return watcher;
+};
+
+/** `onIndex` for staging, stashing and the like; `onHead` for commits, checkouts and resets. */
+const watchRepo = ({ gitDir, commonDir }: GitDirs, onIndex: () => void, onHead: () => void): vscode.Disposable =>
+	vscode.Disposable.from(
+		watchFiles(gitDir, 'index', onIndex),
+		watchFiles(gitDir, 'HEAD', onHead),
+		watchFiles(commonDir, '{refs/heads/**,packed-refs}', onHead),
+	);
+
 export const activate = async (context: vscode.ExtensionContext): Promise<void> => {
 	const log = vscode.window.createOutputChannel('Hotspot Lens', { log: true });
 	const hotspots = new HotspotsView(HOTSPOTS_VIEW, readSettings());
@@ -24,6 +43,8 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 	const missedCompanions = new MissedCompanionsView(MISSED_COMPANIONS_VIEW, readSettings(), logError);
 	const settingsView = new SettingsView(SETTINGS_VIEW, readSettings());
 	let latestRun = 0;
+	let analyzeTimer: NodeJS.Timeout | undefined;
+	let watched: { root: string; watcher?: vscode.Disposable } | undefined;
 
 	const show = async (state: State, analysis?: Analysis): Promise<void> => {
 		hotspots.update(analysis);
@@ -52,11 +73,38 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		// A newer run supersedes this one.
 		if (id === latestRun) {
 			await show(state, state === 'ready' ? analysis : undefined);
+			if (analysis) {
+				await watch(analysis.root);
+			}
 		}
 	};
 
 	const runWithProgress = async (): Promise<void> => {
 		await vscode.window.withProgress({ location: { viewId: HOTSPOTS_VIEW } }, run);
+	};
+
+	const scheduleRun = (): void => {
+		clearTimeout(analyzeTimer);
+		analyzeTimer = setTimeout(() => void runWithProgress(), ANALYZE_DELAY_MS);
+	};
+
+	/** Follows git commands run in the terminal or the Source Control panel, which save no file. */
+	const watch = async (root: string): Promise<void> => {
+		if (watched?.root === root) {
+			return;
+		}
+		watched?.watcher?.dispose();
+		const entry: { root: string; watcher?: vscode.Disposable } = { root };
+		watched = entry;
+		try {
+			const dirs = await findGitDirs(root);
+			// Another root may have been analyzed meanwhile.
+			if (watched === entry) {
+				entry.watcher = watchRepo(dirs, () => missedCompanions.scheduleReload(), scheduleRun);
+			}
+		} catch (error) {
+			logError(error);
+		}
 	};
 
 	context.subscriptions.push(
@@ -66,6 +114,12 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		changesTogether,
 		missedCompanions,
 		settingsView,
+		{
+			dispose: () => {
+				clearTimeout(analyzeTimer);
+				watched?.watcher?.dispose();
+			},
+		},
 		vscode.commands.registerCommand('hotspotLens.analyze', runWithProgress),
 		vscode.commands.registerCommand('hotspotLens.sortHotspots', editSort),
 		...ABOUT.map((about) => vscode.commands.registerCommand(about.command, () => showAbout(about))),
