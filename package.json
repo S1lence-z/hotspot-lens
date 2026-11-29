@@ -1,360 +1,362 @@
 {
-  "name": "hotspot-lens",
-  "displayName": "Hotspot Lens",
-  "description": "Shows which files in a git repo are risky to change, and which files usually change together.",
-  "version": "0.0.1",
-  "icon": "media/icon.png",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/S1lence-z/hotspot-lens"
-  },
-  "engines": {
-    "vscode": "^1.100.0"
-  },
-  "categories": [
-    "Other"
-  ],
-  "activationEvents": [
-    "onStartupFinished"
-  ],
-  "main": "./dist/extension.js",
-  "capabilities": {
-    "virtualWorkspaces": false,
-    "untrustedWorkspaces": {
-      "supported": false,
-      "description": "Hotspot Lens runs git in the workspace."
-    }
-  },
-  "contributes": {
-    "commands": [
-      {
-        "command": "hotspotLens.analyze",
-        "title": "Analyze",
-        "category": "Hotspot Lens",
-        "icon": "$(refresh)"
-      },
-      {
-        "command": "hotspotLens.sortHotspots",
-        "title": "Sort Hotspots…",
-        "category": "Hotspot Lens",
-        "icon": "$(list-ordered)"
-      },
-      {
-        "command": "hotspotLens.aboutHotspots",
-        "title": "About Hotspots",
-        "category": "Hotspot Lens",
-        "icon": "$(info)"
-      },
-      {
-        "command": "hotspotLens.aboutChangesTogether",
-        "title": "About Changes Together",
-        "category": "Hotspot Lens",
-        "icon": "$(info)"
-      },
-      {
-        "command": "hotspotLens.aboutMissedCompanions",
-        "title": "About Missed Companions",
-        "category": "Hotspot Lens",
-        "icon": "$(info)"
-      },
-      {
-        "command": "hotspotLens.aboutSettings",
-        "title": "About Settings",
-        "category": "Hotspot Lens",
-        "icon": "$(info)"
-      },
-      {
-        "command": "hotspotLens.aboutFolderHotspots",
-        "title": "About Folder Hotspots",
-        "category": "Hotspot Lens",
-        "icon": "$(info)"
-      },
-      {
-        "command": "hotspotLens.viewAsTree",
-        "title": "View as Tree",
-        "category": "Hotspot Lens",
-        "icon": "$(list-tree)"
-      },
-      {
-        "command": "hotspotLens.viewAsList",
-        "title": "View as List",
-        "category": "Hotspot Lens",
-        "icon": "$(list-flat)"
-      }
-    ],
-    "menus": {
-      "view/title": [
-        {
-          "command": "hotspotLens.aboutHotspots",
-          "when": "view == hotspotLens.hotspots",
-          "group": "navigation@9"
-        },
-        {
-          "command": "hotspotLens.aboutChangesTogether",
-          "when": "view == hotspotLens.changesTogether",
-          "group": "navigation@9"
-        },
-        {
-          "command": "hotspotLens.aboutMissedCompanions",
-          "when": "view == hotspotLens.missedCompanions",
-          "group": "navigation@9"
-        },
-        {
-          "command": "hotspotLens.aboutSettings",
-          "when": "view == hotspotLens.settings",
-          "group": "navigation@9"
-        },
-        {
-          "command": "hotspotLens.aboutFolderHotspots",
-          "when": "view == hotspotLens.folderHotspots",
-          "group": "navigation@9"
-        },
-        {
-          "command": "hotspotLens.analyze",
-          "when": "view == hotspotLens.hotspots || view == hotspotLens.folderHotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions",
-          "group": "navigation@2"
-        },
-        {
-          "command": "hotspotLens.sortHotspots",
-          "when": "view == hotspotLens.hotspots || view == hotspotLens.folderHotspots",
-          "group": "navigation@1"
-        },
-        {
-          "command": "hotspotLens.viewAsTree",
-          "when": "(view == hotspotLens.hotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions) && config.hotspotLens.viewAs == list",
-          "group": "navigation@0"
-        },
-        {
-          "command": "hotspotLens.viewAsList",
-          "when": "(view == hotspotLens.hotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions) && config.hotspotLens.viewAs != list",
-          "group": "navigation@0"
-        }
-      ],
-      "commandPalette": [
-        {
-          "command": "hotspotLens.viewAsTree",
-          "when": "config.hotspotLens.viewAs == list"
-        },
-        {
-          "command": "hotspotLens.viewAsList",
-          "when": "config.hotspotLens.viewAs != list"
-        }
-      ]
-    },
-    "configuration": {
-      "title": "Hotspot Lens",
-      "properties": {
-        "hotspotLens.days": {
-          "type": "integer",
-          "default": 182,
-          "minimum": 1,
-          "maximum": 18250,
-          "description": "How many days of git history to analyze."
-        },
-        "hotspotLens.exclude": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^\\s*[^!\\s]",
-            "patternErrorMessage": "A pattern must not be empty or start with \"!\"."
-          },
-          "default": [],
-          "markdownDescription": "Glob patterns of files to hide from every panel, e.g. `**/generated/**`. Relative to the repository root."
-        },
-        "hotspotLens.excludeFromHotspots": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "pattern": "^\\s*[^!\\s]",
-            "patternErrorMessage": "A pattern must not be empty or start with \"!\"."
-          },
-          "default": [
-            "**/*.test.*",
-            "**/*.spec.*",
-            "**/*_test.*",
-            "**/test_*.*",
-            "**/test/**",
-            "**/tests/**",
-            "**/__tests__/**"
-          ],
-          "description": "Glob patterns of files to hide from Hotspots only. The other panels still show them, so that a forgotten test is noticed."
-        },
-        "hotspotLens.sortBy": {
-          "type": "string",
-          "enum": [
-            "score",
-            "commits",
-            "changedLines",
-            "lines"
-          ],
-          "enumDescriptions": [
-            "Changes × file length",
-            "Commits that touched the file",
-            "Lines added + deleted",
-            "Lines in the file now"
-          ],
-          "default": "score",
-          "description": "What Hotspots are sorted by."
-        },
-        "hotspotLens.viewAs": {
-          "type": "string",
-          "enum": [
-            "tree",
-            "list"
-          ],
-          "enumDescriptions": [
-            "Files grouped under their folders, like the Explorer",
-            "One flat list"
-          ],
-          "default": "tree",
-          "description": "How Hotspots, Changes Together and Missed Companions lay out their files."
-        },
-        "hotspotLens.missedMinPercent": {
-          "type": "integer",
-          "default": 50,
-          "minimum": 1,
-          "maximum": 100,
-          "description": "Missed Companions: list a file if it was in at least this percentage of an edited file's commits."
-        },
-        "hotspotLens.missedMinCommits": {
-          "type": "integer",
-          "default": 5,
-          "minimum": 2,
-          "maximum": 1000,
-          "description": "Missed Companions: list a file if it changed together with an edited file in at least this many commits."
-        }
-      }
-    },
-    "viewsContainers": {
-      "activitybar": [
-        {
-          "id": "hotspotLens",
-          "title": "Hotspot Lens",
-          "icon": "media/hotspot-lens.svg"
-        }
-      ]
-    },
-    "views": {
-      "hotspotLens": [
-        {
-          "id": "hotspotLens.hotspots",
-          "name": "Hotspots"
-        },
-        {
-          "id": "hotspotLens.folderHotspots",
-          "name": "Folder Hotspots"
-        },
-        {
-          "id": "hotspotLens.changesTogether",
-          "name": "Changes Together"
-        },
-        {
-          "id": "hotspotLens.missedCompanions",
-          "name": "Missed Companions"
-        },
-        {
-          "id": "hotspotLens.settings",
-          "name": "Settings"
-        }
-      ]
-    },
-    "viewsWelcome": [
-      {
-        "view": "hotspotLens.hotspots",
-        "contents": "Analyzing git history…",
-        "when": "hotspotLens.state == loading"
-      },
-      {
-        "view": "hotspotLens.hotspots",
-        "contents": "Open a folder to analyze its git history.",
-        "when": "hotspotLens.state == noFolder"
-      },
-      {
-        "view": "hotspotLens.hotspots",
-        "contents": "git was not found. Install it and make sure it is on the PATH.\n[Analyze Again](command:hotspotLens.analyze)",
-        "when": "hotspotLens.state == noGit"
-      },
-      {
-        "view": "hotspotLens.hotspots",
-        "contents": "No git repository found in this workspace.\n[Analyze Again](command:hotspotLens.analyze)",
-        "when": "hotspotLens.state == noRepo"
-      },
-      {
-        "view": "hotspotLens.hotspots",
-        "contents": "No changes to existing files in the analyzed period, or all of them are hidden.\n[Change the Period](command:hotspotLens.editSetting?%5B%22period%22%5D)\n[Edit Hide Everywhere](command:hotspotLens.editSetting?%5B%22exclude%22%5D)",
-        "when": "hotspotLens.state == noHistory"
-      },
-      {
-        "view": "hotspotLens.hotspots",
-        "contents": "The analysis failed. See the Hotspot Lens output channel for details.\n[Analyze Again](command:hotspotLens.analyze)",
-        "when": "hotspotLens.state == failed"
-      },
-      {
-        "view": "hotspotLens.changesTogether",
-        "contents": "Analyzing git history…",
-        "when": "hotspotLens.state == loading"
-      },
-      {
-        "view": "hotspotLens.changesTogether",
-        "contents": "Nothing to show. See the Hotspots panel for the reason.",
-        "when": "hotspotLens.state && hotspotLens.state != loading && hotspotLens.state != ready"
-      },
-      {
-        "view": "hotspotLens.folderHotspots",
-        "contents": "Analyzing git history…",
-        "when": "hotspotLens.state == loading"
-      },
-      {
-        "view": "hotspotLens.folderHotspots",
-        "contents": "Nothing to show. See the Hotspots panel for the reason.",
-        "when": "hotspotLens.state && hotspotLens.state != loading && hotspotLens.state != ready"
-      },
-      {
-        "view": "hotspotLens.missedCompanions",
-        "contents": "Analyzing git history…",
-        "when": "hotspotLens.state == loading"
-      },
-      {
-        "view": "hotspotLens.missedCompanions",
-        "contents": "Nothing to show. See the Hotspots panel for the reason.",
-        "when": "hotspotLens.state && hotspotLens.state != loading && hotspotLens.state != ready"
-      }
-    ]
-  },
-  "scripts": {
-    "vscode:prepublish": "npm run package",
-    "compile": "npm run check-types && npm run lint && node esbuild.js",
-    "watch": "npm-run-all -p watch:*",
-    "watch:esbuild": "node esbuild.js --watch",
-    "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
-    "package": "npm run check-types && npm run lint && node esbuild.js --production",
-    "compile-tests": "tsc -p . --outDir out",
-    "check-types": "tsc --noEmit",
-    "lint": "eslint src",
-    "pretest": "npm run compile",
-    "test": "npm run test:unit && npm run test:integration",
-    "pretest:unit": "npm run compile-tests",
-    "test:unit": "mocha --ui tdd \"out/test/unit/**/*.test.js\"",
-    "pretest:integration": "npm run compile-tests && npm run compile",
-    "test:integration": "vscode-test"
-  },
-  "devDependencies": {
-    "@types/mocha": "^10.0.10",
-    "@types/node": "24.x",
-    "@types/picomatch": "^4.0.3",
-    "@types/vscode": "~1.100.0",
-    "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0",
-    "esbuild": "^0.28.1",
-    "eslint": "^10.5.0",
-    "mocha": "^11.0.0",
-    "npm-run-all": "^4.1.5",
-    "picomatch": "^4.0.7",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.61.1"
-  },
-  "overrides": {
-    "diff": "^8.0.4",
-    "serialize-javascript": "^7.0.6"
-  }
+	"name": "hotspot-lens",
+	"displayName": "Hotspot Lens",
+	"description": "Shows which files in a git repo are risky to change, and which files usually change together.",
+	"version": "0.0.1",
+	"icon": "media/icon.png",
+	"publisher": "JiriZelenka",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/S1lence-z/hotspot-lens"
+	},
+	"engines": {
+		"vscode": "^1.100.0"
+	},
+	"categories": [
+		"Other"
+	],
+	"activationEvents": [
+		"onStartupFinished"
+	],
+	"main": "./dist/extension.js",
+	"capabilities": {
+		"virtualWorkspaces": false,
+		"untrustedWorkspaces": {
+			"supported": false,
+			"description": "Hotspot Lens runs git in the workspace."
+		}
+	},
+	"contributes": {
+		"commands": [
+			{
+				"command": "hotspotLens.analyze",
+				"title": "Analyze",
+				"category": "Hotspot Lens",
+				"icon": "$(refresh)"
+			},
+			{
+				"command": "hotspotLens.sortHotspots",
+				"title": "Sort Hotspots…",
+				"category": "Hotspot Lens",
+				"icon": "$(list-ordered)"
+			},
+			{
+				"command": "hotspotLens.aboutHotspots",
+				"title": "About Hotspots",
+				"category": "Hotspot Lens",
+				"icon": "$(info)"
+			},
+			{
+				"command": "hotspotLens.aboutChangesTogether",
+				"title": "About Changes Together",
+				"category": "Hotspot Lens",
+				"icon": "$(info)"
+			},
+			{
+				"command": "hotspotLens.aboutMissedCompanions",
+				"title": "About Missed Companions",
+				"category": "Hotspot Lens",
+				"icon": "$(info)"
+			},
+			{
+				"command": "hotspotLens.aboutSettings",
+				"title": "About Settings",
+				"category": "Hotspot Lens",
+				"icon": "$(info)"
+			},
+			{
+				"command": "hotspotLens.aboutFolderHotspots",
+				"title": "About Folder Hotspots",
+				"category": "Hotspot Lens",
+				"icon": "$(info)"
+			},
+			{
+				"command": "hotspotLens.viewAsTree",
+				"title": "View as Tree",
+				"category": "Hotspot Lens",
+				"icon": "$(list-tree)"
+			},
+			{
+				"command": "hotspotLens.viewAsList",
+				"title": "View as List",
+				"category": "Hotspot Lens",
+				"icon": "$(list-flat)"
+			}
+		],
+		"menus": {
+			"view/title": [
+				{
+					"command": "hotspotLens.aboutHotspots",
+					"when": "view == hotspotLens.hotspots",
+					"group": "navigation@9"
+				},
+				{
+					"command": "hotspotLens.aboutChangesTogether",
+					"when": "view == hotspotLens.changesTogether",
+					"group": "navigation@9"
+				},
+				{
+					"command": "hotspotLens.aboutMissedCompanions",
+					"when": "view == hotspotLens.missedCompanions",
+					"group": "navigation@9"
+				},
+				{
+					"command": "hotspotLens.aboutSettings",
+					"when": "view == hotspotLens.settings",
+					"group": "navigation@9"
+				},
+				{
+					"command": "hotspotLens.aboutFolderHotspots",
+					"when": "view == hotspotLens.folderHotspots",
+					"group": "navigation@9"
+				},
+				{
+					"command": "hotspotLens.analyze",
+					"when": "view == hotspotLens.hotspots || view == hotspotLens.folderHotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions",
+					"group": "navigation@2"
+				},
+				{
+					"command": "hotspotLens.sortHotspots",
+					"when": "view == hotspotLens.hotspots || view == hotspotLens.folderHotspots",
+					"group": "navigation@1"
+				},
+				{
+					"command": "hotspotLens.viewAsTree",
+					"when": "(view == hotspotLens.hotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions) && config.hotspotLens.viewAs == list",
+					"group": "navigation@0"
+				},
+				{
+					"command": "hotspotLens.viewAsList",
+					"when": "(view == hotspotLens.hotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions) && config.hotspotLens.viewAs != list",
+					"group": "navigation@0"
+				}
+			],
+			"commandPalette": [
+				{
+					"command": "hotspotLens.viewAsTree",
+					"when": "config.hotspotLens.viewAs == list"
+				},
+				{
+					"command": "hotspotLens.viewAsList",
+					"when": "config.hotspotLens.viewAs != list"
+				}
+			]
+		},
+		"configuration": {
+			"title": "Hotspot Lens",
+			"properties": {
+				"hotspotLens.days": {
+					"type": "integer",
+					"default": 182,
+					"minimum": 1,
+					"maximum": 18250,
+					"description": "How many days of git history to analyze."
+				},
+				"hotspotLens.exclude": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"pattern": "^\\s*[^!\\s]",
+						"patternErrorMessage": "A pattern must not be empty or start with \"!\"."
+					},
+					"default": [],
+					"markdownDescription": "Glob patterns of files to hide from every panel, e.g. `**/generated/**`. Relative to the repository root."
+				},
+				"hotspotLens.excludeFromHotspots": {
+					"type": "array",
+					"items": {
+						"type": "string",
+						"pattern": "^\\s*[^!\\s]",
+						"patternErrorMessage": "A pattern must not be empty or start with \"!\"."
+					},
+					"default": [
+						"**/*.test.*",
+						"**/*.spec.*",
+						"**/*_test.*",
+						"**/test_*.*",
+						"**/test/**",
+						"**/tests/**",
+						"**/__tests__/**"
+					],
+					"description": "Glob patterns of files to hide from Hotspots only. The other panels still show them, so that a forgotten test is noticed."
+				},
+				"hotspotLens.sortBy": {
+					"type": "string",
+					"enum": [
+						"score",
+						"commits",
+						"changedLines",
+						"lines"
+					],
+					"enumDescriptions": [
+						"Changes × file length",
+						"Commits that touched the file",
+						"Lines added + deleted",
+						"Lines in the file now"
+					],
+					"default": "score",
+					"description": "What Hotspots are sorted by."
+				},
+				"hotspotLens.viewAs": {
+					"type": "string",
+					"enum": [
+						"tree",
+						"list"
+					],
+					"enumDescriptions": [
+						"Files grouped under their folders, like the Explorer",
+						"One flat list"
+					],
+					"default": "tree",
+					"description": "How Hotspots, Changes Together and Missed Companions lay out their files."
+				},
+				"hotspotLens.missedMinPercent": {
+					"type": "integer",
+					"default": 50,
+					"minimum": 1,
+					"maximum": 100,
+					"description": "Missed Companions: list a file if it was in at least this percentage of an edited file's commits."
+				},
+				"hotspotLens.missedMinCommits": {
+					"type": "integer",
+					"default": 5,
+					"minimum": 2,
+					"maximum": 1000,
+					"description": "Missed Companions: list a file if it changed together with an edited file in at least this many commits."
+				}
+			}
+		},
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "hotspotLens",
+					"title": "Hotspot Lens",
+					"icon": "media/hotspot-lens.svg"
+				}
+			]
+		},
+		"views": {
+			"hotspotLens": [
+				{
+					"id": "hotspotLens.hotspots",
+					"name": "Hotspots"
+				},
+				{
+					"id": "hotspotLens.folderHotspots",
+					"name": "Folder Hotspots"
+				},
+				{
+					"id": "hotspotLens.changesTogether",
+					"name": "Changes Together"
+				},
+				{
+					"id": "hotspotLens.missedCompanions",
+					"name": "Missed Companions"
+				},
+				{
+					"id": "hotspotLens.settings",
+					"name": "Settings"
+				}
+			]
+		},
+		"viewsWelcome": [
+			{
+				"view": "hotspotLens.hotspots",
+				"contents": "Analyzing git history…",
+				"when": "hotspotLens.state == loading"
+			},
+			{
+				"view": "hotspotLens.hotspots",
+				"contents": "Open a folder to analyze its git history.",
+				"when": "hotspotLens.state == noFolder"
+			},
+			{
+				"view": "hotspotLens.hotspots",
+				"contents": "git was not found. Install it and make sure it is on the PATH.\n[Analyze Again](command:hotspotLens.analyze)",
+				"when": "hotspotLens.state == noGit"
+			},
+			{
+				"view": "hotspotLens.hotspots",
+				"contents": "No git repository found in this workspace.\n[Analyze Again](command:hotspotLens.analyze)",
+				"when": "hotspotLens.state == noRepo"
+			},
+			{
+				"view": "hotspotLens.hotspots",
+				"contents": "No changes to existing files in the analyzed period, or all of them are hidden.\n[Change the Period](command:hotspotLens.editSetting?%5B%22period%22%5D)\n[Edit Hide Everywhere](command:hotspotLens.editSetting?%5B%22exclude%22%5D)",
+				"when": "hotspotLens.state == noHistory"
+			},
+			{
+				"view": "hotspotLens.hotspots",
+				"contents": "The analysis failed. See the Hotspot Lens output channel for details.\n[Analyze Again](command:hotspotLens.analyze)",
+				"when": "hotspotLens.state == failed"
+			},
+			{
+				"view": "hotspotLens.changesTogether",
+				"contents": "Analyzing git history…",
+				"when": "hotspotLens.state == loading"
+			},
+			{
+				"view": "hotspotLens.changesTogether",
+				"contents": "Nothing to show. See the Hotspots panel for the reason.",
+				"when": "hotspotLens.state && hotspotLens.state != loading && hotspotLens.state != ready"
+			},
+			{
+				"view": "hotspotLens.folderHotspots",
+				"contents": "Analyzing git history…",
+				"when": "hotspotLens.state == loading"
+			},
+			{
+				"view": "hotspotLens.folderHotspots",
+				"contents": "Nothing to show. See the Hotspots panel for the reason.",
+				"when": "hotspotLens.state && hotspotLens.state != loading && hotspotLens.state != ready"
+			},
+			{
+				"view": "hotspotLens.missedCompanions",
+				"contents": "Analyzing git history…",
+				"when": "hotspotLens.state == loading"
+			},
+			{
+				"view": "hotspotLens.missedCompanions",
+				"contents": "Nothing to show. See the Hotspots panel for the reason.",
+				"when": "hotspotLens.state && hotspotLens.state != loading && hotspotLens.state != ready"
+			}
+		]
+	},
+	"scripts": {
+		"vscode:prepublish": "npm run package",
+		"compile": "npm run check-types && npm run lint && node esbuild.js",
+		"watch": "npm-run-all -p watch:*",
+		"watch:esbuild": "node esbuild.js --watch",
+		"watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
+		"package": "npm run check-types && npm run lint && node esbuild.js --production",
+		"compile-tests": "tsc -p . --outDir out",
+		"check-types": "tsc --noEmit",
+		"lint": "eslint src",
+		"pretest": "npm run compile",
+		"test": "npm run test:unit && npm run test:integration",
+		"pretest:unit": "npm run compile-tests",
+		"test:unit": "mocha --ui tdd \"out/test/unit/**/*.test.js\"",
+		"pretest:integration": "npm run compile-tests && npm run compile",
+		"test:integration": "vscode-test"
+	},
+	"devDependencies": {
+		"@types/mocha": "^10.0.10",
+		"@types/node": "24.x",
+		"@types/picomatch": "^4.0.3",
+		"@types/vscode": "~1.100.0",
+		"@vscode/test-cli": "^0.0.15",
+		"@vscode/test-electron": "^3.0.0",
+		"esbuild": "^0.28.1",
+		"eslint": "^10.5.0",
+		"mocha": "^11.0.0",
+		"npm-run-all": "^4.1.5",
+		"picomatch": "^4.0.7",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.61.1"
+	},
+	"overrides": {
+		"diff": "^8.0.4",
+		"serialize-javascript": "^7.0.6"
+	}
 }
