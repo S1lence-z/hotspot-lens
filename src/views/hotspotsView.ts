@@ -1,9 +1,10 @@
 import * as vscode from 'vscode';
 import { hotspots, matcher } from '../analysis';
 import type { Analysis, Hotspot, TreeNode } from '../analysis';
-import { plural, SORT_LABELS } from '../settings';
+import { SORT_LABELS } from '../settings';
 import type { Settings } from '../settings';
 import { childNodes, fileItem, folderItem, toNodes } from './fileItem';
+import { hotspotStats } from './hotspotStats';
 
 const LIMIT = 20;
 
@@ -37,13 +38,7 @@ export class HotspotsView implements vscode.TreeDataProvider<TreeNode<Hotspot>>,
 		if (node.kind === 'folder') {
 			return folderItem(root, node);
 		}
-		const { path, commits, changedLines, lines } = node.item;
-		const stats = [
-			plural(commits, 'change'),
-			`${plural(changedLines, 'line')} changed`,
-			plural(lines, 'line'),
-		].join(' · ');
-		return fileItem(root, path, stats, this.settings.viewAs);
+		return fileItem(root, node.item.path, hotspotStats(node.item), this.settings.viewAs);
 	}
 
 	dispose(): void {

@@ -33,3 +33,17 @@ export const periodLabel = (days: number): string =>
 
 export const patternsLabel = (patterns: readonly string[]): string =>
 	patterns.length === 0 ? 'none' : plural(patterns.length, 'pattern');
+
+const DAY_SECONDS = 86400;
+
+/** How long ago `time` was; both in Unix seconds. */
+export const ageLabel = (time: number, now: number): string => {
+	const days = Math.floor((now - time) / DAY_SECONDS);
+	if (days < 1) {
+		return 'today';
+	}
+	if (days < 14) {
+		return `${plural(days, 'day')} ago`;
+	}
+	return days < 60 ? `${Math.floor(days / 7)} weeks ago` : `${Math.floor(days / 30)} months ago`;
+};

@@ -51,12 +51,12 @@
       "view/title": [
         {
           "command": "hotspotLens.analyze",
-          "when": "view == hotspotLens.hotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions",
+          "when": "view == hotspotLens.hotspots || view == hotspotLens.folderHotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions",
           "group": "navigation@2"
         },
         {
           "command": "hotspotLens.sortHotspots",
-          "when": "view == hotspotLens.hotspots",
+          "when": "view == hotspotLens.hotspots || view == hotspotLens.folderHotspots",
           "group": "navigation@1"
         },
         {
@@ -181,6 +181,10 @@
           "name": "Hotspots"
         },
         {
+          "id": "hotspotLens.folderHotspots",
+          "name": "Folder Hotspots"
+        },
+        {
           "id": "hotspotLens.changesTogether",
           "name": "Changes Together"
         },
@@ -232,6 +236,16 @@
       },
       {
         "view": "hotspotLens.changesTogether",
+        "contents": "Nothing to show. See the Hotspots panel for the reason.",
+        "when": "hotspotLens.state && hotspotLens.state != loading && hotspotLens.state != ready"
+      },
+      {
+        "view": "hotspotLens.folderHotspots",
+        "contents": "Analyzing git history…",
+        "when": "hotspotLens.state == loading"
+      },
+      {
+        "view": "hotspotLens.folderHotspots",
         "contents": "Nothing to show. See the Hotspots panel for the reason.",
         "when": "hotspotLens.state && hotspotLens.state != loading && hotspotLens.state != ready"
       },

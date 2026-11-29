@@ -4,12 +4,13 @@ import type { Analysis } from './analysis';
 import { GitError } from './git';
 import type { GitErrorKind } from './git';
 import { affects, editSetting, editSort, readSettings, SECTION, setLayout } from './settings';
-import { ChangesTogetherView, HotspotsView, MissedCompanionsView, SettingsView } from './views';
+import { ChangesTogetherView, FolderHotspotsView, HotspotsView, MissedCompanionsView, SettingsView } from './views';
 
 /** Matched by the `viewsWelcome` conditions in package.json. */
 type State = 'loading' | 'ready' | 'noFolder' | 'noHistory' | GitErrorKind;
 
 const HOTSPOTS_VIEW = 'hotspotLens.hotspots';
+const FOLDER_HOTSPOTS_VIEW = 'hotspotLens.folderHotspots';
 const CHANGES_TOGETHER_VIEW = 'hotspotLens.changesTogether';
 const MISSED_COMPANIONS_VIEW = 'hotspotLens.missedCompanions';
 const SETTINGS_VIEW = 'hotspotLens.settings';
@@ -17,6 +18,7 @@ const SETTINGS_VIEW = 'hotspotLens.settings';
 export const activate = async (context: vscode.ExtensionContext): Promise<void> => {
 	const log = vscode.window.createOutputChannel('Hotspot Lens', { log: true });
 	const hotspots = new HotspotsView(HOTSPOTS_VIEW, readSettings());
+	const folderHotspots = new FolderHotspotsView(FOLDER_HOTSPOTS_VIEW, readSettings());
 	const logError = (error: unknown): void => log.error(error instanceof Error ? error : String(error));
 	const changesTogether = new ChangesTogetherView(CHANGES_TOGETHER_VIEW, readSettings());
 	const missedCompanions = new MissedCompanionsView(MISSED_COMPANIONS_VIEW, readSettings(), logError);
@@ -25,6 +27,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 
 	const show = async (state: State, analysis?: Analysis): Promise<void> => {
 		hotspots.update(analysis);
+		folderHotspots.update(analysis);
 		changesTogether.update(analysis);
 		await vscode.commands.executeCommand('setContext', 'hotspotLens.state', state);
 		await missedCompanions.update(analysis);
@@ -59,6 +62,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 	context.subscriptions.push(
 		log,
 		hotspots,
+		folderHotspots,
 		changesTogether,
 		missedCompanions,
 		settingsView,
@@ -83,6 +87,9 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 			}
 			if (affects(event, 'excludeFromHotspots', 'sortBy', 'viewAs')) {
 				hotspots.configure(readSettings());
+			}
+			if (affects(event, 'excludeFromHotspots', 'sortBy')) {
+				folderHotspots.configure(readSettings());
 			}
 			if (affects(event, 'viewAs')) {
 				changesTogether.configure(readSettings());
