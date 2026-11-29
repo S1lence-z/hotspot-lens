@@ -9,6 +9,17 @@ import { hotspotStats } from './hotspotStats';
 
 const LIMIT = 20;
 
+const ABOUT = [
+	'Ranks folders by the total of all the files directly in them, not only those in the top 20 of Hotspots. '
+		+ 'A folder can come first here even if none of its files is a hotspot on its own.',
+	'Subfolders are ranked separately. A commit that touches several files in a folder counts once. '
+		+ 'The sort order and the "Hide from Hotspots" patterns are the same as in Hotspots.',
+].join('\n\n');
+
+export const aboutFolderHotspots = async (): Promise<void> => {
+	await vscode.window.showInformationMessage('Folder Hotspots', { modal: true, detail: ABOUT });
+};
+
 type Row = { kind: 'folder'; item: FolderHotspot } | { kind: 'file'; item: Hotspot };
 
 /** Folders ranked like Hotspots; a folder opens to its own files. */
@@ -56,7 +67,7 @@ export class FolderHotspotsView implements vscode.TreeDataProvider<Row>, vscode.
 		item.resourceUri = vscode.Uri.file(join(root, path));
 		item.iconPath = vscode.ThemeIcon.Folder;
 		item.description = `${plural(files, 'file')} · ${hotspotStats(row.item)}`;
-		item.tooltip = `${path || '(repository root)'}\n${item.description}`;
+		item.tooltip = `${path || '(repository root)'}\nTotals of the ${plural(files, 'file')} directly in this folder:\n${hotspotStats(row.item)}`;
 		return item;
 	}
 

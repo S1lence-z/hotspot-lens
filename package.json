@@ -35,6 +35,12 @@
         "icon": "$(list-ordered)"
       },
       {
+        "command": "hotspotLens.aboutFolderHotspots",
+        "title": "About Folder Hotspots",
+        "category": "Hotspot Lens",
+        "icon": "$(info)"
+      },
+      {
         "command": "hotspotLens.viewAsTree",
         "title": "View as Tree",
         "category": "Hotspot Lens",
@@ -49,6 +55,11 @@
     ],
     "menus": {
       "view/title": [
+        {
+          "command": "hotspotLens.aboutFolderHotspots",
+          "when": "view == hotspotLens.folderHotspots",
+          "group": "navigation@9"
+        },
         {
           "command": "hotspotLens.analyze",
           "when": "view == hotspotLens.hotspots || view == hotspotLens.folderHotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions",
