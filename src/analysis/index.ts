@@ -9,6 +9,8 @@ export { hotspots } from './hotspots';
 export { countAllLines, countLines } from './lineCounts';
 export { missedCompanions } from './missedCompanions';
 export { SORT_KEYS } from './models';
+export { buildTree } from './tree';
+export type { FileNode, FolderNode, TreeNode } from './tree';
 export type {
 	Analysis,
 	AnalyzeOptions,
