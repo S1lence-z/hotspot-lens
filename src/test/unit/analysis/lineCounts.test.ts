@@ -30,10 +30,18 @@ suite('lineCounts', () => {
 	test('keeps only existing regular files', async () => {
 		await write('a\nb\n');
 		await mkdir(join(root, 'dir'));
-		await symlink('file.txt', join(root, 'link'));
 		assert.deepEqual(
-			await countAllLines(root, ['file.txt', 'dir', 'link', 'missing.txt']),
+			await countAllLines(root, ['file.txt', 'dir', 'missing.txt']),
 			new Map([['file.txt', 2]]),
 		);
+	});
+
+	// Windows lets only administrators and Developer Mode create symlinks.
+	const testSymlink = process.platform === 'win32' ? test.skip : test;
+
+	testSymlink('skips symlinks', async () => {
+		await write('a\nb\n');
+		await symlink('file.txt', join(root, 'link'));
+		assert.deepEqual(await countAllLines(root, ['link']), new Map());
 	});
 });
