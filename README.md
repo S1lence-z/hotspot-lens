@@ -6,7 +6,8 @@ A VS Code extension that shows which files in a git repo are risky to change, an
 
 ## Features
 
-- **Hotspots:** the top 20 files by `commits × lines`, or sorted by changes, lines changed or file length.
+- **Hotspots:** the top 20 files by `commits × lines`, or sorted by changes, lines changed or file length. Each row says when the file last changed.
+- **Folder Hotspots:** the same ranking for folders; open one to see its files.
 - **Changes Together:** the top 5 files that most often changed in the same commits as the open file.
 - **Missed Companions:** unedited files that usually change with the ones you've edited.
 - **Settings:** the history period, sort order, thresholds and exclude patterns. Click a row to change it.

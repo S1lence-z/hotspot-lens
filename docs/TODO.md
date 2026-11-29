@@ -4,16 +4,18 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
 
 ## How it works
 
-- **History:** `git -C <root> log --since="<days> days ago" --no-renames --no-merges --numstat -z --format=tformat:<commit marker>`.
+- **History:** `git -C <root> log --since="<days> days ago" --no-renames --no-merges --numstat -z --format="tformat:<commit marker> %ct"`.
   - `<root>` comes from `git rev-parse --show-toplevel`, run in the first workspace folder.
 - **Filters**, applied after parsing:
   - Drop paths that no longer exist on disk.
   - Drop binaries (numstat `-`).
   - Drop lockfiles: `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `Cargo.lock`, `poetry.lock`, `composer.lock`, `Gemfile.lock`, `go.sum`.
   - Drop paths matching `hotspotLens.exclude`. Patterns starting with `!` are ignored in both lists.
-- **Hotspot score** = commits touching the file × lines in the current file. Show the top 20, labelled `48 changes · 2310 lines changed · 920 lines`.
+- **Hotspot score** = commits touching the file × lines in the current file. Show the top 20, labelled `48 changes · 2310 lines changed · 920 lines · 3 days ago`.
+  - The age is that of the newest analyzed commit (committer date).
   - `hotspotLens.sortBy`: score, changes, lines changed (added + deleted) or file length.
   - Paths matching `hotspotLens.excludeFromHotspots` (tests by default) are hidden here only.
+- **Folder Hotspots:** the same ranking, sort order and hidden patterns for folders, top 20. A folder counts only the files directly in it, and a commit touching several of them counts once. A row opens to that folder's files.
 - **Changes Together**, for the active file:
   - For every commit that touched the active file, count the other files in it.
   - Keep files with ≥ 2 shared commits and show the top 5 by count (ties broken by path).
@@ -33,7 +35,8 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
 - [ ] Edit a file with known companions and save: they appear in Missed Companions. Edit and save one: its row goes.
 - [ ] Commit, then focus the window or refresh: Missed Companions is up to date.
 - [ ] Change every Settings row: the panels update.
-- [ ] Sort Hotspots four ways.
+- [ ] Sort Hotspots four ways; Folder Hotspots follows.
+- [ ] Open a folder in Folder Hotspots: its files and their ages match Hotspots.
 - [ ] Toggle tree and list in each panel: folders expand, files open, the button icon flips.
 - [ ] Add and remove a pattern in both lists.
 
