@@ -1,10 +1,16 @@
 import type { SortKey } from '../analysis';
+import type { Layout } from './models';
 
 export const SORT_LABELS: Record<SortKey, string> = {
 	score: 'Score',
 	commits: 'Changes',
 	changedLines: 'Lines changed',
 	lines: 'File length',
+};
+
+export const LAYOUT_LABELS: Record<Layout, string> = {
+	tree: 'Tree',
+	list: 'List',
 };
 
 export interface Period {

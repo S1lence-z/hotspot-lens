@@ -3,7 +3,7 @@ import { analyze } from './analysis';
 import type { Analysis } from './analysis';
 import { GitError } from './git';
 import type { GitErrorKind } from './git';
-import { affects, editSetting, editSort, readSettings, SECTION } from './settings';
+import { affects, editSetting, editSort, readSettings, SECTION, setLayout } from './settings';
 import { ChangesTogetherView, HotspotsView, MissedCompanionsView, SettingsView } from './views';
 
 /** Matched by the `viewsWelcome` conditions in package.json. */
@@ -18,7 +18,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 	const log = vscode.window.createOutputChannel('Hotspot Lens', { log: true });
 	const hotspots = new HotspotsView(HOTSPOTS_VIEW, readSettings());
 	const logError = (error: unknown): void => log.error(error instanceof Error ? error : String(error));
-	const changesTogether = new ChangesTogetherView(CHANGES_TOGETHER_VIEW);
+	const changesTogether = new ChangesTogetherView(CHANGES_TOGETHER_VIEW, readSettings());
 	const missedCompanions = new MissedCompanionsView(MISSED_COMPANIONS_VIEW, readSettings(), logError);
 	const settingsView = new SettingsView(SETTINGS_VIEW, readSettings());
 	let latestRun = 0;
@@ -64,6 +64,8 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		settingsView,
 		vscode.commands.registerCommand('hotspotLens.analyze', runWithProgress),
 		vscode.commands.registerCommand('hotspotLens.sortHotspots', editSort),
+		vscode.commands.registerCommand('hotspotLens.viewAsTree', () => setLayout('tree')),
+		vscode.commands.registerCommand('hotspotLens.viewAsList', () => setLayout('list')),
 		vscode.commands.registerCommand('hotspotLens.editSetting', editSetting),
 		vscode.window.onDidChangeActiveTextEditor((editor) => changesTogether.setActiveFile(editor?.document.uri)),
 		vscode.workspace.onDidSaveTextDocument(() => missedCompanions.scheduleReload()),
@@ -79,10 +81,13 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 			if (affects(event, 'days', 'exclude')) {
 				void runWithProgress();
 			}
-			if (affects(event, 'excludeFromHotspots', 'sortBy')) {
+			if (affects(event, 'excludeFromHotspots', 'sortBy', 'viewAs')) {
 				hotspots.configure(readSettings());
 			}
-			if (affects(event, 'missedMinPercent', 'missedMinCommits')) {
+			if (affects(event, 'viewAs')) {
+				changesTogether.configure(readSettings());
+			}
+			if (affects(event, 'missedMinPercent', 'missedMinCommits', 'viewAs')) {
 				missedCompanions.configure(readSettings());
 			}
 		}),

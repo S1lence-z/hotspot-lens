@@ -1,12 +1,13 @@
 import * as vscode from 'vscode';
-import { patternsLabel, periodLabel, plural, SORT_LABELS } from '../settings';
+import { LAYOUT_LABELS, patternsLabel, periodLabel, plural, SORT_LABELS } from '../settings';
 import type { SettingRow, Settings } from '../settings';
 
-const ROWS: readonly SettingRow[] = ['period', 'sort', 'missed', 'excludeFromHotspots', 'exclude'];
+const ROWS: readonly SettingRow[] = ['period', 'sort', 'layout', 'missed', 'excludeFromHotspots', 'exclude'];
 
 const LABELS: Record<SettingRow, string> = {
 	period: 'History',
 	sort: 'Sort hotspots by',
+	layout: 'Show files as',
 	missed: 'Missed companions from',
 	excludeFromHotspots: 'Hide from Hotspots',
 	exclude: 'Hide everywhere',
@@ -15,6 +16,7 @@ const LABELS: Record<SettingRow, string> = {
 const ICONS: Record<SettingRow, string> = {
 	period: 'history',
 	sort: 'list-ordered',
+	layout: 'list-tree',
 	missed: 'question',
 	excludeFromHotspots: 'eye-closed',
 	exclude: 'exclude',
@@ -23,6 +25,7 @@ const ICONS: Record<SettingRow, string> = {
 const VALUES: Record<SettingRow, (settings: Settings) => string> = {
 	period: ({ days }) => periodLabel(days),
 	sort: ({ sortBy }) => SORT_LABELS[sortBy],
+	layout: ({ viewAs }) => LAYOUT_LABELS[viewAs],
 	missed: ({ missedMinPercent, missedMinCommits }) =>
 		`${missedMinPercent} %, ${plural(missedMinCommits, 'commit')}`,
 	excludeFromHotspots: ({ excludeFromHotspots }) => patternsLabel(excludeFromHotspots),

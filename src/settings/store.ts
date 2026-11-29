@@ -11,6 +11,7 @@ export const readSettings = (): Settings => {
 		exclude: config.get<unknown>('exclude'),
 		excludeFromHotspots: config.get<unknown>('excludeFromHotspots'),
 		sortBy: config.get<unknown>('sortBy'),
+		viewAs: config.get<unknown>('viewAs'),
 		missedMinPercent: config.get<unknown>('missedMinPercent'),
 		missedMinCommits: config.get<unknown>('missedMinCommits'),
 	});

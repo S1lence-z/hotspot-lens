@@ -32,6 +32,11 @@ suite('sanitize', () => {
 		assert.equal(sanitize({ sortBy: 'path' }).sortBy, 'score');
 	});
 
+	test('unknown layouts fall back', () => {
+		assert.equal(sanitize({ viewAs: 'list' }).viewAs, 'list');
+		assert.equal(sanitize({ viewAs: 'grid' }).viewAs, 'tree');
+	});
+
 	test('thresholds stay within range', () => {
 		assert.equal(sanitize({ missedMinPercent: 0 }).missedMinPercent, 1);
 		assert.equal(sanitize({ missedMinPercent: 150 }).missedMinPercent, 100);

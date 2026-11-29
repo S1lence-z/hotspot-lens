@@ -1,22 +1,23 @@
 import { basename } from 'node:path';
 import * as vscode from 'vscode';
 import { missedCompanions } from '../analysis';
-import type { Analysis, MissedCompanion } from '../analysis';
+import type { Analysis, MissedCompanion, TreeNode } from '../analysis';
 import { parseStatus, readStatus } from '../git';
 import type { Settings } from '../settings';
-import { fileItem } from './fileItem';
+import { childNodes, fileItem, folderItem, toNodes } from './fileItem';
 
 const LIMIT = 10;
 const RELOAD_DELAY_MS = 500;
 
-export class MissedCompanionsView implements vscode.TreeDataProvider<MissedCompanion>, vscode.Disposable {
+export class MissedCompanionsView implements vscode.TreeDataProvider<TreeNode<MissedCompanion>>, vscode.Disposable {
 	private readonly changed = new vscode.EventEmitter<void>();
 	readonly onDidChangeTreeData = this.changed.event;
-	private readonly tree: vscode.TreeView<MissedCompanion>;
+	private readonly tree: vscode.TreeView<TreeNode<MissedCompanion>>;
 	private analysis: Analysis | undefined;
 	private edited: ReadonlySet<string> | undefined;
 	private failed = false;
 	private items: MissedCompanion[] = [];
+	private nodes: TreeNode<MissedCompanion>[] = [];
 	private timer: NodeJS.Timeout | undefined;
 	private latestLoad = 0;
 	/** A reload was skipped while the panel was hidden. */
@@ -52,13 +53,18 @@ export class MissedCompanionsView implements vscode.TreeDataProvider<MissedCompa
 		this.timer = setTimeout(() => void this.reload(), RELOAD_DELAY_MS);
 	}
 
-	getChildren(parent?: MissedCompanion): MissedCompanion[] {
-		return parent ? [] : this.items;
+	getChildren(parent?: TreeNode<MissedCompanion>): TreeNode<MissedCompanion>[] {
+		return childNodes(this.nodes, parent);
 	}
 
-	getTreeItem({ path, percent, because, others }: MissedCompanion): vscode.TreeItem {
+	getTreeItem(node: TreeNode<MissedCompanion>): vscode.TreeItem {
+		const root = this.analysis?.root ?? '';
+		if (node.kind === 'folder') {
+			return folderItem(root, node);
+		}
+		const { path, percent, because, others } = node.item;
 		const more = others > 0 ? ` (+${others})` : '';
-		return fileItem(this.analysis?.root ?? '', path, `${percent} % · with ${basename(because)}${more}`);
+		return fileItem(root, path, `${percent} % · with ${basename(because)}${more}`, this.settings.viewAs);
 	}
 
 	dispose(): void {
@@ -105,6 +111,7 @@ export class MissedCompanionsView implements vscode.TreeDataProvider<MissedCompa
 				limit: LIMIT,
 			})
 			: [];
+		this.nodes = toNodes(this.items, settings.viewAs);
 		this.tree.message = analysis && this.emptyMessage();
 		this.changed.fire();
 	}

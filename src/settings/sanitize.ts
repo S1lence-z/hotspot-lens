@@ -1,5 +1,5 @@
 import { SORT_KEYS } from '../analysis';
-import { DEFAULT_SETTINGS } from './models';
+import { DEFAULT_SETTINGS, LAYOUTS } from './models';
 import type { Settings } from './models';
 
 /** Dates before 1970 are outside what git accepts. */
@@ -28,6 +28,7 @@ export const sanitize = (raw: Partial<Record<keyof Settings, unknown>>): Setting
 	exclude: patterns(raw.exclude, DEFAULT_SETTINGS.exclude),
 	excludeFromHotspots: patterns(raw.excludeFromHotspots, DEFAULT_SETTINGS.excludeFromHotspots),
 	sortBy: SORT_KEYS.find((key) => key === raw.sortBy) ?? DEFAULT_SETTINGS.sortBy,
+	viewAs: LAYOUTS.find((layout) => layout === raw.viewAs) ?? DEFAULT_SETTINGS.viewAs,
 	missedMinPercent: integer(raw.missedMinPercent, 1, 100, DEFAULT_SETTINGS.missedMinPercent),
 	missedMinCommits: integer(raw.missedMinCommits, 2, MAX_COMMITS, DEFAULT_SETTINGS.missedMinCommits),
 });

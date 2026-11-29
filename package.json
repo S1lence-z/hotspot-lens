@@ -33,6 +33,18 @@
         "title": "Sort Hotspots…",
         "category": "Hotspot Lens",
         "icon": "$(list-ordered)"
+      },
+      {
+        "command": "hotspotLens.viewAsTree",
+        "title": "View as Tree",
+        "category": "Hotspot Lens",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "hotspotLens.viewAsList",
+        "title": "View as List",
+        "category": "Hotspot Lens",
+        "icon": "$(list-flat)"
       }
     ],
     "menus": {
@@ -46,6 +58,26 @@
           "command": "hotspotLens.sortHotspots",
           "when": "view == hotspotLens.hotspots",
           "group": "navigation@1"
+        },
+        {
+          "command": "hotspotLens.viewAsTree",
+          "when": "(view == hotspotLens.hotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions) && config.hotspotLens.viewAs == list",
+          "group": "navigation@0"
+        },
+        {
+          "command": "hotspotLens.viewAsList",
+          "when": "(view == hotspotLens.hotspots || view == hotspotLens.changesTogether || view == hotspotLens.missedCompanions) && config.hotspotLens.viewAs != list",
+          "group": "navigation@0"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "hotspotLens.viewAsTree",
+          "when": "config.hotspotLens.viewAs == list"
+        },
+        {
+          "command": "hotspotLens.viewAsList",
+          "when": "config.hotspotLens.viewAs != list"
         }
       ]
     },
@@ -103,6 +135,19 @@
           ],
           "default": "score",
           "description": "What Hotspots are sorted by."
+        },
+        "hotspotLens.viewAs": {
+          "type": "string",
+          "enum": [
+            "tree",
+            "list"
+          ],
+          "enumDescriptions": [
+            "Files grouped under their folders, like the Explorer",
+            "One flat list"
+          ],
+          "default": "tree",
+          "description": "How Hotspots, Changes Together and Missed Companions lay out their files."
         },
         "hotspotLens.missedMinPercent": {
           "type": "integer",

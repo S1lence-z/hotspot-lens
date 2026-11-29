@@ -3,10 +3,11 @@ import { SORT_KEYS } from '../analysis';
 import type { SortKey } from '../analysis';
 import { PERIODS, SORT_LABELS } from './labels';
 import { isPattern, MAX_COMMITS, MAX_DAYS } from './sanitize';
+import type { Layout } from './models';
 import { readSettings, writeSetting } from './store';
 
 /** The rows of the Settings panel. */
-export type SettingRow = 'period' | 'sort' | 'missed' | 'excludeFromHotspots' | 'exclude';
+export type SettingRow = 'period' | 'sort' | 'layout' | 'missed' | 'excludeFromHotspots' | 'exclude';
 
 const SORT_DETAILS: Record<SortKey, string> = {
 	score: 'changes × file length',
@@ -69,6 +70,10 @@ export const editSort = async (): Promise<void> => {
 	}
 };
 
+export const setLayout = (layout: Layout): Promise<void> => writeSetting('viewAs', layout);
+
+const toggleLayout = (): Promise<void> => setLayout(readSettings().viewAs === 'tree' ? 'list' : 'tree');
+
 const editMissed = async (): Promise<void> => {
 	const { missedMinPercent, missedMinCommits } = readSettings();
 	const percent = await askInteger('Missed Companions (1/2): Minimum % of Commits', missedMinPercent, 1, 100);
@@ -119,6 +124,7 @@ const editPatterns = async (key: 'exclude' | 'excludeFromHotspots', title: strin
 const EDITORS: Record<SettingRow, () => Promise<void>> = {
 	period: editPeriod,
 	sort: editSort,
+	layout: toggleLayout,
 	missed: editMissed,
 	excludeFromHotspots: () => editPatterns('excludeFromHotspots', 'Hide from Hotspots'),
 	exclude: () => editPatterns('exclude', 'Hide Everywhere'),
