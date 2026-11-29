@@ -21,3 +21,7 @@ Every panel has an ⓘ button that explains it. Read more in [Features in detail
 ## Development
 
 Run `npm install`, open the folder in VS Code and press F5. `npm test` runs the tests.
+
+## License
+
+[MIT](LICENSE)
