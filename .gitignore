@@ -4,3 +4,4 @@ node_modules
 .vscode-test/
 *.vsix
 .claude/worktrees/
+docs/nswi126-*.pdf
