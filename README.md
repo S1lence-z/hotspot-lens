@@ -12,7 +12,7 @@ A VS Code extension that shows which files in a git repo are risky to change, an
 - **Settings:** the history period, sort order, thresholds and exclude patterns. Click a row to change it.
 - **Refresh button** and **`Hotspot Lens: Analyze`:** re-run the analysis.
 
-Click a file in any panel to open it. Test files are hidden from Hotspots by default.
+Click a file in any panel to open it. The panels show files as a folder tree or as a flat list. Test files are hidden from Hotspots by default.
 
 ## Limits
 

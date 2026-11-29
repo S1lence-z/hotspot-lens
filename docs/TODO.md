@@ -21,6 +21,8 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
   - Computed per active file from a file → commits index, so large commits don't blow up into all pairs.
 - **Missed Companions:** files not listed by `git status` that share ≥ 50 % and ≥ 5 of an edited file's commits (`hotspotLens.missedMinPercent`, `missedMinCommits`). Top 10, one row per file with its strongest reason.
   - Re-read on save, on window focus and after each analysis, but only while the panel is visible; a hidden panel catches up when shown. After a commit made inside VS Code it is stale until one of those.
+- **Layout:** `hotspotLens.viewAs` is `tree` (default) or `list`, for all three file panels; each has a toggle button.
+  - A tree groups files under their folders. A chain of folders holding nothing else is one row. Folders and files keep the ranking order, so a folder sits where its best file would.
 - **Settings panel:** edits the `hotspotLens.*` settings, in the workspace if already set there, else in the user settings.
 - **Runs** on startup (`onStartupFinished`), on `Hotspot Lens: Analyze`, and when `hotspotLens.days` or `hotspotLens.exclude` changes.
 
@@ -32,6 +34,7 @@ Binding spec: [nswi126-tool-extension-specs.pdf](nswi126-tool-extension-specs.pd
 - [ ] Commit, then focus the window or refresh: Missed Companions is up to date.
 - [ ] Change every Settings row: the panels update.
 - [ ] Sort Hotspots four ways.
+- [ ] Toggle tree and list in each panel: folders expand, files open, the button icon flips.
 - [ ] Add and remove a pattern in both lists.
 
 ## Publish
