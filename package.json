@@ -240,23 +240,28 @@
 			"hotspotLens": [
 				{
 					"id": "hotspotLens.hotspots",
-					"name": "Hotspots"
+					"name": "Hotspots",
+					"icon": "$(flame)"
 				},
 				{
 					"id": "hotspotLens.folderHotspots",
-					"name": "Folder Hotspots"
+					"name": "Folder Hotspots",
+					"icon": "$(folder)"
 				},
 				{
 					"id": "hotspotLens.changesTogether",
-					"name": "Changes Together"
+					"name": "Changes Together",
+					"icon": "$(link)"
 				},
 				{
 					"id": "hotspotLens.missedCompanions",
-					"name": "Missed Companions"
+					"name": "Missed Companions",
+					"icon": "$(warning)"
 				},
 				{
 					"id": "hotspotLens.settings",
-					"name": "Settings"
+					"name": "Settings",
+					"icon": "$(settings-gear)"
 				}
 			]
 		},
