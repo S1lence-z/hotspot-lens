@@ -4,7 +4,7 @@ import type { Analysis } from './analysis';
 import { GitError } from './git';
 import type { GitErrorKind } from './git';
 import { affects, editSetting, editSort, readSettings, SECTION, setLayout } from './settings';
-import { aboutFolderHotspots, ChangesTogetherView, FolderHotspotsView, HotspotsView, MissedCompanionsView, SettingsView } from './views';
+import { ABOUT, ChangesTogetherView, FolderHotspotsView, HotspotsView, MissedCompanionsView, SettingsView, showAbout } from './views';
 
 /** Matched by the `viewsWelcome` conditions in package.json. */
 type State = 'loading' | 'ready' | 'noFolder' | 'noHistory' | GitErrorKind;
@@ -68,7 +68,7 @@ export const activate = async (context: vscode.ExtensionContext): Promise<void> 
 		settingsView,
 		vscode.commands.registerCommand('hotspotLens.analyze', runWithProgress),
 		vscode.commands.registerCommand('hotspotLens.sortHotspots', editSort),
-		vscode.commands.registerCommand('hotspotLens.aboutFolderHotspots', aboutFolderHotspots),
+		...ABOUT.map((about) => vscode.commands.registerCommand(about.command, () => showAbout(about))),
 		vscode.commands.registerCommand('hotspotLens.viewAsTree', () => setLayout('tree')),
 		vscode.commands.registerCommand('hotspotLens.viewAsList', () => setLayout('list')),
 		vscode.commands.registerCommand('hotspotLens.editSetting', editSetting),

@@ -35,6 +35,30 @@
         "icon": "$(list-ordered)"
       },
       {
+        "command": "hotspotLens.aboutHotspots",
+        "title": "About Hotspots",
+        "category": "Hotspot Lens",
+        "icon": "$(info)"
+      },
+      {
+        "command": "hotspotLens.aboutChangesTogether",
+        "title": "About Changes Together",
+        "category": "Hotspot Lens",
+        "icon": "$(info)"
+      },
+      {
+        "command": "hotspotLens.aboutMissedCompanions",
+        "title": "About Missed Companions",
+        "category": "Hotspot Lens",
+        "icon": "$(info)"
+      },
+      {
+        "command": "hotspotLens.aboutSettings",
+        "title": "About Settings",
+        "category": "Hotspot Lens",
+        "icon": "$(info)"
+      },
+      {
         "command": "hotspotLens.aboutFolderHotspots",
         "title": "About Folder Hotspots",
         "category": "Hotspot Lens",
@@ -55,6 +79,26 @@
     ],
     "menus": {
       "view/title": [
+        {
+          "command": "hotspotLens.aboutHotspots",
+          "when": "view == hotspotLens.hotspots",
+          "group": "navigation@9"
+        },
+        {
+          "command": "hotspotLens.aboutChangesTogether",
+          "when": "view == hotspotLens.changesTogether",
+          "group": "navigation@9"
+        },
+        {
+          "command": "hotspotLens.aboutMissedCompanions",
+          "when": "view == hotspotLens.missedCompanions",
+          "group": "navigation@9"
+        },
+        {
+          "command": "hotspotLens.aboutSettings",
+          "when": "view == hotspotLens.settings",
+          "group": "navigation@9"
+        },
         {
           "command": "hotspotLens.aboutFolderHotspots",
           "when": "view == hotspotLens.folderHotspots",
