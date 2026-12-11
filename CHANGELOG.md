@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- `uv.lock` is no longer ranked as a hotspot in Python projects that use uv.
+
 ## 0.1.0
 
 - Hotspots and the other panels update by themselves after a commit, checkout or reset.

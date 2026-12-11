@@ -2,7 +2,7 @@
 	"name": "hotspot-lens",
 	"displayName": "Hotspot Lens",
 	"description": "Shows which files in a git repo are risky to change, and which files usually change together.",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"icon": "media/icon.png",
 	"publisher": "JiriZelenka",
 	"license": "MIT",
