@@ -12,7 +12,7 @@ suite('filterCommits', () => {
 	});
 
 	test('drops lockfiles at any depth', () => {
-		const existing = new Set(['package-lock.json', 'sub/Cargo.lock', 'my-go.sum']);
+		const existing = new Set(['package-lock.json', 'sub/Cargo.lock', 'py/uv.lock', 'my-go.sum']);
 		assert.deepEqual(filterCommits([commit(...existing)], existing), [commit('my-go.sum')]);
 	});
 
