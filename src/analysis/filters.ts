@@ -8,6 +8,7 @@ const LOCKFILES = new Set([
 	'pnpm-lock.yaml',
 	'Cargo.lock',
 	'poetry.lock',
+	'uv.lock',
 	'composer.lock',
 	'Gemfile.lock',
 	'go.sum',
